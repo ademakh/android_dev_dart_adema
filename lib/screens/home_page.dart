@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../app_data.dart';
+import '../providers/cart_provider.dart';
 import 'cart_page.dart';
 import 'favorites_page.dart';
+import 'product_list_screen.dart';
 import 'recipe_detail_page.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/recipe_grid_card.dart';
@@ -169,6 +172,19 @@ class _HomePageState extends State<HomePage> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
+          // Лаб 10: Cloud Product Explorer
+          IconButton(
+            tooltip: 'Cloud Explorer',
+            icon: const Icon(Icons.cloud_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ProductListScreen(),
+                ),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Избранное',
             icon: const Icon(Icons.favorite_border),
@@ -181,14 +197,14 @@ class _HomePageState extends State<HomePage> {
               );
             },
           ),
-          AnimatedBuilder(
-            animation: appData,
-            builder: (context, child) {
+          // Живой бейдж корзины (Provider)
+          Consumer<CartProvider>(
+            builder: (context, cart, child) {
               return IconButton(
                 tooltip: 'Корзина',
                 icon: Badge(
-                  isLabelVisible: appData.cartCount > 0,
-                  label: Text('${appData.cartCount}'),
+                  isLabelVisible: cart.count > 0,
+                  label: Text('${cart.count}'),
                   child: const Icon(Icons.shopping_cart_outlined),
                 ),
                 onPressed: () {

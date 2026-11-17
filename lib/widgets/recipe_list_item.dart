@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../app_data.dart';
+import '../providers/cart_provider.dart';
 
 /// Строка рецепта для режима List Feed:
-/// аватар, название, тег категории, рейтинг, цена и кнопка избранного.
+/// аватар, название, тег категории, рейтинг, цена, избранное и корзина.
 class RecipeListItem extends StatelessWidget {
   final Recipe recipe;
   final VoidCallback onTap;
@@ -17,8 +19,6 @@ class RecipeListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    // Material с цветом нужен, чтобы красный фон Dismissible
-    // не просвечивал сквозь строку.
     return Material(
       color: scheme.surface,
       child: InkWell(
@@ -27,7 +27,6 @@ class RecipeListItem extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(
             children: [
-              // Миниатюра
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: Image.network(
@@ -46,7 +45,6 @@ class RecipeListItem extends StatelessWidget {
               ),
               const SizedBox(width: 12),
 
-              // Название, категория, рейтинг
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,7 +92,6 @@ class RecipeListItem extends StatelessWidget {
                 ),
               ),
 
-              // Цена
               Text(
                 '${recipe.price} ₸',
                 style: const TextStyle(
@@ -115,6 +112,24 @@ class RecipeListItem extends StatelessWidget {
                     icon: Icon(
                       liked ? Icons.favorite : Icons.favorite_border,
                       color: Colors.deepOrange,
+                    ),
+                  );
+                },
+              ),
+
+              // Корзина (Provider): добавить / убрать
+              Consumer<CartProvider>(
+                builder: (context, cart, child) {
+                  final inCart = cart.contains(recipe);
+
+                  return IconButton(
+                    tooltip: inCart ? 'Убрать из корзины' : 'В корзину',
+                    onPressed: () => cart.toggle(recipe),
+                    icon: Icon(
+                      inCart
+                          ? Icons.shopping_cart
+                          : Icons.add_shopping_cart_outlined,
+                      color: inCart ? Colors.green : Colors.deepOrange,
                     ),
                   );
                 },

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../app_data.dart';
-import 'cart_page.dart';
+import '../providers/cart_provider.dart';
 
 class RecipeDetailPage extends StatelessWidget {
   final Recipe recipe;
@@ -198,31 +199,22 @@ class RecipeDetailPage extends StatelessWidget {
             Expanded(
               child: SizedBox(
                 height: 50,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    appData.addToCart(recipe);
+                child: Consumer<CartProvider>(
+                  builder: (context, cart, child) {
+                    final inCart = cart.contains(recipe);
 
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          '${recipe.name} добавлено в корзину',
-                        ),
-                        action: SnackBarAction(
-                          label: 'Корзина',
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const CartPage(),
-                              ),
-                            );
-                          },
-                        ),
+                    return ElevatedButton.icon(
+                      onPressed: () => cart.toggle(recipe),
+                      icon: Icon(
+                        inCart
+                            ? Icons.remove_shopping_cart_outlined
+                            : Icons.add_shopping_cart,
+                      ),
+                      label: Text(
+                        inCart ? 'Убрать из корзины' : 'Добавить в корзину',
                       ),
                     );
                   },
-                  icon: const Icon(Icons.shopping_cart_outlined),
-                  label: const Text('Добавить в корзину'),
                 ),
               ),
             ),

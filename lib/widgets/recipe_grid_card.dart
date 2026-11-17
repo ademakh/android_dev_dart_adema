@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../app_data.dart';
+import '../providers/cart_provider.dart';
 
 /// Карточка рецепта для режима Grid (2 колонки, childAspectRatio: 0.72).
 class RecipeGridCard extends StatelessWidget {
@@ -35,7 +37,6 @@ class RecipeGridCard extends StatelessWidget {
                   },
                 ),
 
-                // Открыть страницу рецепта
                 Positioned.fill(
                   child: Material(
                     color: Colors.transparent,
@@ -43,7 +44,6 @@ class RecipeGridCard extends StatelessWidget {
                   ),
                 ),
 
-                // Бейдж (Новинка / Хит / Выгодно)
                 if (badge != null)
                   Positioned(
                     top: 8,
@@ -94,11 +94,37 @@ class RecipeGridCard extends StatelessWidget {
                     },
                   ),
                 ),
+
+                // Кнопка корзины (Provider)
+                Positioned(
+                  bottom: 8,
+                  right: 8,
+                  child: Consumer<CartProvider>(
+                    builder: (context, cart, child) {
+                      final inCart = cart.contains(recipe);
+
+                      return Material(
+                        color: inCart ? Colors.green : Colors.white,
+                        shape: const CircleBorder(),
+                        child: IconButton(
+                          tooltip:
+                          inCart ? 'Убрать из корзины' : 'В корзину',
+                          onPressed: () => cart.toggle(recipe),
+                          icon: Icon(
+                            inCart
+                                ? Icons.shopping_cart
+                                : Icons.add_shopping_cart_outlined,
+                            color: inCart ? Colors.white : Colors.deepOrange,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ],
             ),
           ),
 
-          // Название и информация о блюде
           InkWell(
             onTap: onTap,
             child: SizedBox(

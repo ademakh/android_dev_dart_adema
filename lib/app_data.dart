@@ -198,7 +198,6 @@ const List<_Dish> _newDishes = [
 
 class AppData extends ChangeNotifier {
   final Set<String> favorites = {};
-  final Map<String, int> cart = {};
 
   // ---------- Каталог на главной (LW8) ----------
 
@@ -206,7 +205,6 @@ class AppData extends ChangeNotifier {
   final List<Recipe> catalog = List.of(recipes);
 
   /// Все рецепты, которые когда-либо появлялись в каталоге.
-  /// Нужны корзине и избранному: рецепт убрали с главной, но он мог остаться в корзине.
   final List<Recipe> allRecipes = List.of(recipes);
 
   int _generatedCount = 0;
@@ -273,39 +271,6 @@ class AppData extends ChangeNotifier {
       favorites.remove(recipe.name);
     }
     notifyListeners();
-  }
-
-  // ---------- Корзина ----------
-
-  void addToCart(Recipe recipe) {
-    cart[recipe.name] = (cart[recipe.name] ?? 0) + 1;
-    notifyListeners();
-  }
-
-  void changeQuantity(Recipe recipe, int change) {
-    final quantity = (cart[recipe.name] ?? 0) + change;
-
-    if (quantity <= 0) {
-      cart.remove(recipe.name);
-    } else {
-      cart[recipe.name] = quantity;
-    }
-
-    notifyListeners();
-  }
-
-  int get cartCount {
-    return cart.values.fold(0, (sum, quantity) => sum + quantity);
-  }
-
-  int get totalPrice {
-    int total = 0;
-
-    for (final recipe in allRecipes) {
-      total += recipe.price * (cart[recipe.name] ?? 0);
-    }
-
-    return total;
   }
 }
 

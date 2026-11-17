@@ -1,157 +1,117 @@
 import 'package:flutter/material.dart';
-import '../app_data.dart';
+import 'package:provider/provider.dart';
+import '../providers/cart_provider.dart';
+import 'recipe_detail_page.dart';
 
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // watch = экран перерисуется при каждом изменении корзины
+    final cart = context.watch<CartProvider>();
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Корзина'),
-      ),
-      body: AnimatedBuilder(
-        animation: appData,
-        builder: (context, child) {
-          final cartRecipes = appData.allRecipes
-              .where((recipe) => appData.cart.containsKey(recipe.name))
-              .toList();
+      appBar: AppBar(title: const Text('Корзина')),
+      body: cart.items.isEmpty
+          ? const Center(child: Text('Корзина пока пустая'))
+          : Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: cart.items.length,
+              itemBuilder: (context, index) {
+                final recipe = cart.items[index];
 
-          if (cartRecipes.isEmpty) {
-            return const Center(
-              child: Text('Корзина пока пустая'),
-            );
-          }
-
-          return Column(
-            children: [
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(12),
-                  itemCount: cartRecipes.length,
-                  itemBuilder: (context, index) {
-                    final recipe = cartRecipes[index];
-                    final quantity = appData.cart[recipe.name] ?? 0;
-
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Row(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.network(
-                                recipe.image,
-                                width: 75,
-                                height: 75,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) =>
-                                const Icon(Icons.restaurant),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    recipe.name,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text('${recipe.price} ₸'),
-                                  Row(
-                                    children: [
-                                      IconButton(
-                                        onPressed: () {
-                                          appData.changeQuantity(recipe, -1);
-                                        },
-                                        icon: const Icon(
-                                          Icons.remove_circle_outline,
-                                        ),
-                                      ),
-                                      Text('$quantity'),
-                                      IconButton(
-                                        onPressed: () {
-                                          appData.changeQuantity(recipe, 1);
-                                        },
-                                        icon: const Icon(
-                                          Icons.add_circle_outline,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: ListTile(
+                    // Нажатие на карточку открывает страницу рецепта
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              RecipeDetailPage(recipe: recipe),
+                        ),
+                      );
+                    },
+                    leading: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.network(
+                        recipe.image,
+                        width: 60,
+                        height: 60,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) =>
+                        const Icon(Icons.restaurant),
+                      ),
+                    ),
+                    title: Text(recipe.name),
+                    subtitle: Text('${recipe.price} ₸'),
+                    // Кнопка удаления одного товара
+                    trailing: IconButton(
+                      tooltip: 'Удалить',
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: Colors.red,
+                      ),
+                      onPressed: () =>
+                          context.read<CartProvider>().remove(recipe),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              boxShadow: const [
+                BoxShadow(color: Colors.black12, blurRadius: 8),
+              ],
+            ),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Итого:',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 8,
-                    ),
-                  ],
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Итого:',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            '${appData.totalPrice} ₸',
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.deepOrange,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Оформление заказа пока не подключено',
-                                ),
-                              ),
-                            );
-                          },
-                          child: const Text('Оформить заказ'),
+                      Text(
+                        '${cart.totalPrice} ₸',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.deepOrange,
                         ),
                       ),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () =>
+                          context.read<CartProvider>().clear(),
+                      icon: const Icon(Icons.delete_sweep_outlined),
+                      label: const Text('Clear All'),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          );
-        },
+            ),
+          ),
+        ],
       ),
     );
   }
