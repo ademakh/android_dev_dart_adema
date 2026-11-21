@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'models/recipe.dart';
+import 'services/local_storage.dart';
 
 // Re-export: остальные файлы (cart_page, favorites_page, recipe_detail_page)
 // продолжают писать только `import 'app_data.dart';` и видят класс Recipe.
@@ -197,7 +198,8 @@ const List<_Dish> _newDishes = [
 ];
 
 class AppData extends ChangeNotifier {
-  final Set<String> favorites = {};
+  // Избранное загружается с диска при первом обращении к appData
+  final Set<String> favorites = LocalStorage.loadFavorites();
 
   // ---------- Каталог на главной (LW8) ----------
 
@@ -270,8 +272,9 @@ class AppData extends ChangeNotifier {
     if (!favorites.add(recipe.name)) {
       favorites.remove(recipe.name);
     }
+    LocalStorage.saveFavorites(favorites);
     notifyListeners();
   }
 }
 
-final AppData appData = AppData();
+final AppData appData = AppData();

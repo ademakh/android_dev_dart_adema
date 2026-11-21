@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../models/product.dart';
 import '../services/product_api.dart';
 import 'product_detail_screen.dart';
-import 'product_list_screen.dart';
 
 class ProductListScreen extends StatefulWidget {
   const ProductListScreen({super.key});
@@ -13,7 +12,8 @@ class ProductListScreen extends StatefulWidget {
 
 class _ProductListScreenState extends State<ProductListScreen> {
   bool _loading = true;
-  String? _error;
+  ApiException? _error; // ошибка, когда показать нечего
+  String? _offlineMessage; // ошибка, когда показываем сохранённый кэш
   List<Product> _products = [];
 
   @override
@@ -22,12 +22,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
     _load();
   }
 
-  /// Первая загрузка и кнопка "Retry Connection": показывает спиннер.
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  /// showSpinner = true: первая загрузка и кнопка "Retry Connection".
+  /// showSpinner = false: pull-to-refresh (список остаётся на экране).
+  Future<void> _load({bool showSpinner = true}) async {
+    if (showSpinner) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
 
     try {
       final products = await ProductApi.fetchProducts();
@@ -35,27 +38,39 @@ class _ProductListScreenState extends State<ProductListScreen> {
       setState(() {
         _products = products;
         _loading = false;
+        _error = null;
+        _offlineMessage = null;
       });
     } on ApiException catch (e) {
       if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
+
+      final cached = ProductApi.loadCached();
+      if (cached.isNotEmpty) {
+        // Ошибка есть, но есть и сохранённые данные -> показываем их
+        setState(() {
+          _products = cached;
+          _loading = false;
+          _error = null;
+          _offlineMessage = e.message;
+        });
+      } else {
+        setState(() {
+          _error = e;
+          _loading = false;
+        });
+      }
     }
   }
 
-  /// Pull-to-refresh: спиннер RefreshIndicator, список остаётся на экране.
-  Future<void> _refresh() async {
-    try {
-      final products = await ProductApi.fetchProducts();
-      if (!mounted) return;
-      setState(() => _products = products);
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
+  IconData _iconFor(ApiErrorType type) {
+    switch (type) {
+      case ApiErrorType.network:
+        return Icons.wifi_off;
+      case ApiErrorType.server:
+        return Icons.cloud_off;
+      case ApiErrorType.client:
+      case ApiErrorType.unknown:
+        return Icons.error_outline;
     }
   }
 
@@ -73,7 +88,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // Состояние 3: Error + Retry
+    // Состояние 3: Error + Retry (когда нет даже кэша)
     if (_error != null) {
       return Center(
         child: Padding(
@@ -81,10 +96,14 @@ class _ProductListScreenState extends State<ProductListScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.wifi_off, size: 80, color: Colors.grey.shade500),
+              Icon(
+                _iconFor(_error!.type),
+                size: 80,
+                color: Colors.grey.shade500,
+              ),
               const SizedBox(height: 16),
               Text(
-                _error!,
+                _error!.message,
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 18),
               ),
@@ -100,63 +119,91 @@ class _ProductListScreenState extends State<ProductListScreen> {
       );
     }
 
-    // Состояние 2: Success
-    return RefreshIndicator(
-      onRefresh: _refresh,
-      child: ListView.separated(
-        physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: _products.length,
-        separatorBuilder: (context, index) =>
-        const Divider(height: 1, thickness: 0.5),
-        itemBuilder: (context, index) {
-          final product = _products[index];
+    // Состояние 2: Success (из сети или из кэша)
+    final scheme = Theme.of(context).colorScheme;
 
-          return ListTile(
-            contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            leading: Hero(
-              tag: 'product_image_${product.id}',
-              child: SizedBox(
-                width: 60,
-                height: 60,
-                child: Image.network(
-                  product.imageUrl,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Icon(Icons.image),
-                ),
-              ),
-            ),
-            title: Text(
-              product.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Row(
+    return Column(
+      children: [
+        if (_offlineMessage != null)
+          Container(
+            width: double.infinity,
+            color: scheme.errorContainer,
+            padding: const EdgeInsets.all(12),
+            child: Row(
               children: [
-                const Icon(Icons.star, size: 16, color: Colors.amber),
-                const SizedBox(width: 4),
-                Text('${product.rating} (${product.reviewCount})'),
+                Icon(Icons.info_outline, color: scheme.onErrorContainer),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '$_offlineMessage\nПоказаны сохранённые данные',
+                    style: TextStyle(color: scheme.onErrorContainer),
+                  ),
+                ),
               ],
             ),
-            trailing: Text(
-              '\$${product.price.toStringAsFixed(2)}',
-              style: const TextStyle(
-                color: Colors.deepOrange,
-                fontWeight: FontWeight.bold,
-              ),
+          ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () => _load(showSpinner: false),
+            child: ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              itemCount: _products.length,
+              separatorBuilder: (context, index) =>
+                  const Divider(height: 1, thickness: 0.5),
+              itemBuilder: (context, index) {
+                final product = _products[index];
+
+                return ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  leading: Hero(
+                    tag: 'product_image_${product.id}',
+                    child: SizedBox(
+                      width: 60,
+                      height: 60,
+                      child: Image.network(
+                        product.imageUrl,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const Icon(Icons.image),
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    product.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Row(
+                    children: [
+                      const Icon(Icons.star, size: 16, color: Colors.amber),
+                      const SizedBox(width: 4),
+                      Text('${product.rating} (${product.reviewCount})'),
+                    ],
+                  ),
+                  trailing: Text(
+                    '\$${product.price.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      color: Colors.deepOrange,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProductDetailScreen(product: product),
+                      ),
+                    );
+                  },
+                );
+              },
             ),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ProductDetailScreen(product: product),
-                ),
-              );
-            },
-          );
-        },
-      ),
+          ),
+        ),
+      ],
     );
   }
 }

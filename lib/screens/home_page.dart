@@ -6,7 +6,9 @@ import 'cart_page.dart';
 import 'favorites_page.dart';
 import 'product_list_screen.dart';
 import 'recipe_detail_page.dart';
+import '../widgets/app_drawer.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/notes_view.dart';
 import '../widgets/recipe_grid_card.dart';
 import '../widgets/recipe_list_item.dart';
 
@@ -19,8 +21,9 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   String search = '';
-  int currentTab = 0; // 0 = List Feed, 1 = Grid Catalog
+  int currentTab = 0; // 0 = List Feed, 1 = Grid Catalog, 2 = Notes
   bool get isGridView => currentTab == 1;
+  bool get isNotesTab => currentTab == 2;
 
   void openRecipe(Recipe recipe) {
     Navigator.push(
@@ -166,10 +169,11 @@ class _HomePageState extends State<HomePage> {
     }).toList();
 
     return Scaffold(
+      drawer: const AppDrawer(), // профиль и тёмная тема
       appBar: AppBar(
-        title: const Text(
-          'Мои рецепты',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          isNotesTab ? 'Заметки' : 'Мои рецепты',
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           // Лаб 10: Cloud Product Explorer
@@ -239,32 +243,39 @@ class _HomePageState extends State<HomePage> {
             selectedIcon: Icon(Icons.grid_view),
             label: 'Сетка',
           ),
+          NavigationDestination(
+            icon: Icon(Icons.sticky_note_2_outlined),
+            selectedIcon: Icon(Icons.sticky_note_2),
+            label: 'Заметки',
+          ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              onChanged: (value) {
-                setState(() {
-                  search = value;
-                });
-              },
-              decoration: InputDecoration(
-                hintText: 'Поиск рецептов...',
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+      body: isNotesTab
+          ? const NotesView()
+          : Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: TextField(
+                  onChanged: (value) {
+                    setState(() {
+                      search = value;
+                    });
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Поиск рецептов...',
+                    prefixIcon: const Icon(Icons.search),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
                 ),
               ),
-            ),
+              Expanded(
+                child: _buildContent(filteredRecipes),
+              ),
+            ],
           ),
-          Expanded(
-            child: _buildContent(filteredRecipes),
-          ),
-        ],
-      ),
     );
   }
-}
+}

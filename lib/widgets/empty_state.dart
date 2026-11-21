@@ -32,4 +32,4 @@ class EmptyState extends StatelessWidget {
       ),
     );
   }
-}
+}

@@ -2,8 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/cart_provider.dart';
 import 'screens/home_page.dart';
+import 'services/local_storage.dart';
 
-void main() {
+Future<void> main() async {
+  // Без этого нельзя обращаться к платформе до runApp()
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Читаем сохранённые настройки ДО первого кадра -> нет белой вспышки
+  await LocalStorage.init();
+
   runApp(const MyApp());
 }
 
@@ -14,16 +21,29 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => CartProvider(),
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'User Registration',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.deepPurple,
-          ),
-          useMaterial3: true,
-        ),
-        home: const RegistrationPage(),
+      child: ValueListenableBuilder<bool>(
+        valueListenable: LocalStorage.isDark,
+        builder: (context, isDark, child) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'User Registration',
+            themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+            theme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: Colors.deepPurple,
+              ),
+              useMaterial3: true,
+            ),
+            darkTheme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: Colors.deepPurple,
+                brightness: Brightness.dark,
+              ),
+              useMaterial3: true,
+            ),
+            home: const RegistrationPage(),
+          );
+        },
       ),
     );
   }
@@ -39,7 +59,12 @@ class RegistrationPage extends StatefulWidget {
 class _RegistrationPageState extends State<RegistrationPage> {
   final _formKey = GlobalKey<FormState>();
 
-  final _nameController = TextEditingController();
+  // Если имя уже сохранено, подставляем его в поле
+  final _nameController = TextEditingController(
+    text: LocalStorage.userName.value == 'Guest User'
+        ? ''
+        : LocalStorage.userName.value,
+  );
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -69,6 +94,8 @@ class _RegistrationPageState extends State<RegistrationPage> {
     debugPrint('Password: ${_passwordController.text}');
     debugPrint('Role: $_selectedRole');
     debugPrint('Terms accepted: $_acceptTerms');
+
+    LocalStorage.saveUserName(_nameController.text.trim());
 
     Navigator.pushReplacement(
       context,
@@ -279,4 +306,4 @@ class _RegistrationPageState extends State<RegistrationPage> {
       ),
     );
   }
-}
+}

@@ -181,4 +181,4 @@ _BadgeData? _badgeFor(Recipe recipe) {
   if (recipe.rating >= 4.8) return const _BadgeData('Хит', Colors.deepOrange);
   if (recipe.price <= 1200) return const _BadgeData('Выгодно', Colors.blue);
   return null;
-}
+}

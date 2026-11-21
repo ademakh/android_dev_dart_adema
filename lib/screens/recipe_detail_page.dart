@@ -223,4 +223,4 @@ class RecipeDetailPage extends StatelessWidget {
       ),
     );
   }
-}
+}

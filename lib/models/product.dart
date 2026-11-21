@@ -37,4 +37,4 @@ class Product {
       reviewCount: ((ratingMap['count'] as num?) ?? 0).toInt(),
     );
   }
-}
+}
