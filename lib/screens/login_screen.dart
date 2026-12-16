@@ -39,18 +39,13 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('FoodGo'),
-      ),
+      appBar: AppBar(title: const Text('FoodGo')),
 
       body: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state is AuthError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-              ),
-            );
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(state.message)));
           }
 
           if (state is AuthSuccess) {
@@ -59,9 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
             } else {
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const HomePage(),
-                ),
+                MaterialPageRoute(builder: (_) => const HomePage()),
               );
             }
           }
@@ -75,24 +68,19 @@ class _LoginScreenState extends State<LoginScreen> {
               padding: const EdgeInsets.all(24),
 
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 450,
-                ),
+                constraints: const BoxConstraints(maxWidth: 450),
 
                 child: Form(
                   key: _formKey,
 
                   child: Column(
-                    crossAxisAlignment:
-                    CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
 
                     children: [
                       Icon(
                         Icons.restaurant_menu,
                         size: 90,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .primary,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
 
                       const SizedBox(height: 20),
@@ -112,8 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _emailController,
                         enabled: !loading,
 
-                        keyboardType:
-                        TextInputType.emailAddress,
+                        keyboardType: TextInputType.emailAddress,
 
                         decoration: const InputDecoration(
                           labelText: 'Email',
@@ -122,8 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
 
                         validator: (value) {
-                          if (value == null ||
-                              !value.contains('@')) {
+                          if (value == null || !value.contains('@')) {
                             return 'Введите корректный email';
                           }
 
@@ -141,8 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         decoration: InputDecoration(
                           labelText: 'Пароль',
-                          prefixIcon:
-                          const Icon(Icons.lock_outline),
+                          prefixIcon: const Icon(Icons.lock_outline),
                           border: const OutlineInputBorder(),
 
                           suffixIcon: IconButton(
@@ -161,8 +146,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
 
                         validator: (value) {
-                          if (value == null ||
-                              value.length < 6) {
+                          if (value == null || value.length < 6) {
                             return 'Минимум 6 символов';
                           }
 
@@ -177,13 +161,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         child: loading
                             ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child:
-                          CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
-                        )
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
                             : const Text('Войти'),
                       ),
 
@@ -191,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       const Text(
                         'Учебный аккаунт:\n'
-                            'student@narxoz.kz / 123456',
+                        'student@narxoz.kz / 123456',
                         textAlign: TextAlign.center,
                       ),
                     ],

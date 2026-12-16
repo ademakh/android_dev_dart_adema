@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../blocs/cart_bloc.dart';
 
 class CartScreen extends StatelessWidget {
@@ -33,8 +34,7 @@ class CartScreen extends StatelessWidget {
                           child: Image.network(
                             product.imageUrl,
                             fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) =>
-                            const Icon(Icons.image),
+                            errorBuilder: (_, _, _) => const Icon(Icons.image),
                           ),
                         ),
                         title: Text(
@@ -42,17 +42,16 @@ class CartScreen extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        subtitle:
-                        Text('\$${product.price.toStringAsFixed(2)}'),
+                        subtitle: Text('\$${product.price.toStringAsFixed(2)}'),
                         trailing: IconButton(
                           tooltip: 'Удалить',
                           icon: const Icon(
                             Icons.delete_outline,
                             color: Colors.red,
                           ),
-                          onPressed: () => context
-                              .read<CartBloc>()
-                              .add(RemoveProductEvent(product.id)),
+                          onPressed: () => context.read<CartBloc>().add(
+                            RemoveProductEvent(product.id),
+                          ),
                         ),
                       ),
                     );
@@ -95,9 +94,9 @@ class CartScreen extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
-                          onPressed: () => context
-                              .read<CartBloc>()
-                              .add(const ClearCartEvent()),
+                          onPressed: () => context.read<CartBloc>().add(
+                            const ClearCartEvent(),
+                          ),
                           icon: const Icon(Icons.delete_sweep_outlined),
                           label: const Text('Clear All'),
                         ),

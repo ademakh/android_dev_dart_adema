@@ -21,15 +21,15 @@ class Recipe {
 
   // Рецепт -> Map (для сохранения корзины в JSON)
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'image': image,
-        'category': category,
-        'rating': rating,
-        'price': price,
-        'ingredients': ingredients,
-        'steps': steps,
-      };
+    'id': id,
+    'name': name,
+    'image': image,
+    'category': category,
+    'rating': rating,
+    'price': price,
+    'ingredients': ingredients,
+    'steps': steps,
+  };
 
   // Map -> Рецепт
   factory Recipe.fromJson(Map<String, dynamic> json) {

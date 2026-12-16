@@ -6,8 +6,7 @@ import '../models/recipe.dart';
 import 'local_storage.dart';
 
 class MenuApi {
-  static const String baseUrl =
-      'https://dummyjson.com/recipes';
+  static const String baseUrl = 'https://dummyjson.com/recipes';
 
   static const int idOffset = 10000;
 
@@ -22,13 +21,9 @@ class MenuApi {
       rating: (json['rating'] as num).toDouble(),
       price: 1800 + (apiId % 8) * 200,
 
-      ingredients: List<String>.from(
-        json['ingredients'] as List,
-      ),
+      ingredients: List<String>.from(json['ingredients'] as List),
 
-      steps: List<String>.from(
-        json['instructions'] as List,
-      ),
+      steps: List<String>.from(json['instructions'] as List),
     );
   }
 
@@ -36,11 +31,7 @@ class MenuApi {
     final data = jsonDecode(body) as Map<String, dynamic>;
 
     return (data['recipes'] as List<dynamic>)
-        .map(
-          (item) => parseRecipe(
-        item as Map<String, dynamic>,
-      ),
-    )
+        .map((item) => parseRecipe(item as Map<String, dynamic>))
         .toList();
   }
 
@@ -50,9 +41,7 @@ class MenuApi {
         .timeout(const Duration(seconds: 10));
 
     if (response.statusCode != 200) {
-      throw Exception(
-        'Ошибка сервера: ${response.statusCode}',
-      );
+      throw Exception('Ошибка сервера: ${response.statusCode}');
     }
 
     final menu = _parse(response.body);
@@ -89,8 +78,6 @@ class MenuApi {
       throw Exception('Блюдо не найдено');
     }
 
-    return parseRecipe(
-      jsonDecode(response.body) as Map<String, dynamic>,
-    );
+    return parseRecipe(jsonDecode(response.body) as Map<String, dynamic>);
   }
 }

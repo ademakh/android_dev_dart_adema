@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../blocs/cart_bloc.dart';
 import '../models/product.dart';
 import '../services/product_api.dart';
@@ -187,7 +188,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               itemCount: _products.length,
               separatorBuilder: (context, index) =>
-              const Divider(height: 1, thickness: 0.5),
+                  const Divider(height: 1, thickness: 0.5),
               itemBuilder: (context, index) {
                 final product = _products[index];
 
@@ -204,7 +205,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       child: Image.network(
                         product.imageUrl,
                         fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => const Icon(Icons.image),
+                        errorBuilder: (_, _, _) => const Icon(Icons.image),
                       ),
                     ),
                   ),
@@ -239,9 +240,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
                           color: Colors.deepOrange,
                         ),
                         onPressed: () {
-                          context
-                              .read<CartBloc>()
-                              .add(AddProductEvent(product));
+                          context.read<CartBloc>().add(
+                            AddProductEvent(product),
+                          );
                           ScaffoldMessenger.of(context)
                             ..hideCurrentSnackBar()
                             ..showSnackBar(

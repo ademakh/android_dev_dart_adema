@@ -7,10 +7,27 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="project_android"
+        android:label="FoodGo"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        android:allowBackup="false"
         <activity
+        <meta-data
+            android:name="flutter_deeplinking_enabled"
+            android:value="false" />
+
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+
+            <category android:name="android.intent.category.DEFAULT" />
+
+            <category android:name="android.intent.category.BROWSABLE" />
+
+            <data
+                android:scheme="narxoz"
+                android:host="store"
+                android:pathPrefix="/product/" />
+        </intent-filter>
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"

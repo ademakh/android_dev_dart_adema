@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'models/recipe.dart';
 import 'services/local_storage.dart';
 
@@ -166,9 +167,9 @@ List<Recipe> _extraSeedRecipes() {
       Recipe(
         id: i + 5, // id 1-4 уже заняты первыми рецептами
         name: _extraSeedDishes[i].name,
-        image: _seedImages[
-        _categoryImageIndex[_extraSeedDishes[i].category] ??
-            i % _seedImages.length],
+        image:
+            _seedImages[_categoryImageIndex[_extraSeedDishes[i].category] ??
+                i % _seedImages.length],
         category: _extraSeedDishes[i].category,
         rating: _extraSeedDishes[i].rating,
         price: _extraSeedDishes[i].price,
@@ -199,19 +200,16 @@ const List<_Dish> _newDishes = [
 
 class AppData extends ChangeNotifier {
   void replaceOnlineRecipes(List<Recipe> onlineRecipes) {
-    catalog.removeWhere(
-          (recipe) => recipe.id >= 10000,
-    );
+    catalog.removeWhere((recipe) => recipe.id >= 10000);
 
-    allRecipes.removeWhere(
-          (recipe) => recipe.id >= 10000,
-    );
+    allRecipes.removeWhere((recipe) => recipe.id >= 10000);
 
     catalog.addAll(onlineRecipes);
     allRecipes.addAll(onlineRecipes);
 
     notifyListeners();
   }
+
   // Избранное загружается с диска при первом обращении к appData
   final Set<String> favorites = LocalStorage.loadFavorites();
 

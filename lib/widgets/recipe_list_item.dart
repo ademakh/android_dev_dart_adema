@@ -8,16 +8,11 @@ class RecipeListItem extends StatelessWidget {
   final Recipe recipe;
   final VoidCallback onTap;
 
-  const RecipeListItem({
-    super.key,
-    required this.recipe,
-    required this.onTap,
-  });
+  const RecipeListItem({super.key, required this.recipe, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final quantity =
-    context.watch<CartProvider>().quantityOf(recipe);
+    final quantity = context.watch<CartProvider>().quantityOf(recipe);
 
     return ListTile(
       onTap: onTap,
@@ -35,8 +30,7 @@ class RecipeListItem extends StatelessWidget {
 
             fit: BoxFit.cover,
 
-            errorBuilder: (_, __, ___) =>
-            const SizedBox(
+            errorBuilder: (_, _, _) => const SizedBox(
               width: 55,
               height: 55,
               child: Icon(Icons.restaurant),
@@ -45,15 +39,9 @@ class RecipeListItem extends StatelessWidget {
         ),
       ),
 
-      title: Text(
-        recipe.name,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
+      title: Text(recipe.name, maxLines: 2, overflow: TextOverflow.ellipsis),
 
-      subtitle: Text(
-        '${recipe.price} ₸ • ★ ${recipe.rating}',
-      ),
+      subtitle: Text('${recipe.price} ₸ • ★ ${recipe.rating}'),
 
       trailing: IconButton(
         tooltip: 'Добавить порцию',
@@ -63,9 +51,7 @@ class RecipeListItem extends StatelessWidget {
 
           label: Text('$quantity'),
 
-          child: const Icon(
-            Icons.add_shopping_cart_outlined,
-          ),
+          child: const Icon(Icons.add_shopping_cart_outlined),
         ),
 
         onPressed: () {

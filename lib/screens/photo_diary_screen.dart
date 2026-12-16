@@ -54,10 +54,10 @@ class _PhotoDiaryScreenState extends State<PhotoDiaryScreen> {
   }
 
   Future<void> _showSettingsDialog(
-      String title,
-      String message,
-      VoidCallback onOpen,
-      ) async {
+    String title,
+    String message,
+    VoidCallback onOpen,
+  ) async {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -94,7 +94,8 @@ class _PhotoDiaryScreenState extends State<PhotoDiaryScreen> {
   // ---------- Разрешение на камеру (permission_handler) ----------
 
   Future<bool> _ensureCameraPermission() async {
-    final isMobile = !kIsWeb &&
+    final isMobile =
+        !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.iOS);
 
@@ -112,7 +113,7 @@ class _PhotoDiaryScreenState extends State<PhotoDiaryScreen> {
       await _showSettingsDialog(
         'Нужен доступ к камере',
         'Разрешение отклонено. Включите камеру в настройках приложения.',
-            () => openAppSettings(),
+        () => openAppSettings(),
       );
       return false;
     }
@@ -192,7 +193,7 @@ class _PhotoDiaryScreenState extends State<PhotoDiaryScreen> {
       await _showSettingsDialog(
         'Нужен доступ к геолокации',
         'Разрешение отклонено навсегда. Включите геолокацию в настройках приложения.',
-            () => Geolocator.openAppSettings(),
+        () => Geolocator.openAppSettings(),
       );
       return;
     }
@@ -201,10 +202,12 @@ class _PhotoDiaryScreenState extends State<PhotoDiaryScreen> {
     setState(() => _locating = true);
     try {
       final position = await Geolocator.getCurrentPosition(
-        // ignore: deprecated_member_use
-        desiredAccuracy: LocationAccuracy.high,
-        timeLimit: const Duration(seconds: 15),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 15),
+        ),
       );
+
       if (!mounted) return;
       setState(() {
         _position = position;
@@ -296,12 +299,12 @@ class _PhotoDiaryScreenState extends State<PhotoDiaryScreen> {
               color: scheme.surfaceContainerHighest,
               child: _photoPath == null
                   ? Center(
-                child: Icon(
-                  Icons.camera_alt_outlined,
-                  size: 72,
-                  color: Colors.grey.shade500,
-                ),
-              )
+                      child: Icon(
+                        Icons.camera_alt_outlined,
+                        size: 72,
+                        color: Colors.grey.shade500,
+                      ),
+                    )
                   : _buildImage(_photoPath!),
             ),
           ),
@@ -331,7 +334,9 @@ class _PhotoDiaryScreenState extends State<PhotoDiaryScreen> {
                   _infoRow(
                     Icons.my_location,
                     'Accuracy',
-                    pos == null ? '—' : '± ${pos.accuracy.toStringAsFixed(1)} m',
+                    pos == null
+                        ? '—'
+                        : '± ${pos.accuracy.toStringAsFixed(1)} m',
                   ),
                   _infoRow(
                     Icons.access_time,
@@ -372,10 +377,10 @@ class _PhotoDiaryScreenState extends State<PhotoDiaryScreen> {
             child: _locating
                 ? const Center(child: CircularProgressIndicator())
                 : FilledButton.tonalIcon(
-              onPressed: _fetchLocation,
-              icon: const Icon(Icons.my_location),
-              label: const Text('Fetch Current GPS Location'),
-            ),
+                    onPressed: _fetchLocation,
+                    icon: const Icon(Icons.my_location),
+                    label: const Text('Fetch Current GPS Location'),
+                  ),
           ),
 
           const Divider(height: 32),
@@ -437,7 +442,7 @@ class _PhotoDiaryScreenState extends State<PhotoDiaryScreen> {
                   ),
                   subtitle: Text(
                     '${hasCoords ? formatCoords(entry.latitude!, entry.longitude!) : 'Координаты не получены'}\n'
-                        '${formatDateTime(entry.timestamp)}',
+                    '${formatDateTime(entry.timestamp)}',
                   ),
                   isThreeLine: true,
                   trailing: IconButton(

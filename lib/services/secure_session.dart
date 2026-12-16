@@ -3,9 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureSession {
   static const _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(
-      encryptedSharedPreferences: true,
-    ),
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
   );
 
   static const String _key = 'foodgo_demo_session';
@@ -23,10 +21,7 @@ class SecureSession {
   }
 
   static Future<void> signIn(String userEmail) async {
-    await _storage.write(
-      key: _key,
-      value: userEmail,
-    );
+    await _storage.write(key: _key, value: userEmail);
 
     email.value = userEmail;
   }

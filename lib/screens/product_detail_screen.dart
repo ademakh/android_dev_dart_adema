@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../models/product.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -15,8 +16,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  late final List<String> _gallery =
-  List.filled(3, widget.product.imageUrl);
+  late final List<String> _gallery = List.filled(3, widget.product.imageUrl);
 
   @override
   void dispose() {
@@ -118,8 +118,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       child: Image.network(
                         _gallery[index],
                         fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) =>
-                        const Icon(Icons.image, size: 80),
+                        errorBuilder: (_, _, _) =>
+                            const Icon(Icons.image, size: 80),
                       ),
                     );
 
@@ -230,7 +230,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           child: ElevatedButton.icon(
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('«${product.title}» добавлен в корзину')),
+                SnackBar(
+                  content: Text('«${product.title}» добавлен в корзину'),
+                ),
               );
             },
             icon: const Icon(Icons.shopping_cart_outlined),
@@ -240,4 +242,4 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       ),
     );
   }
-}
+}

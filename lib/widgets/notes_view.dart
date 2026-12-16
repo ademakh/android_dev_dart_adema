@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/note_item.dart';
 import '../services/local_storage.dart';
 
@@ -108,8 +109,9 @@ class _NotesViewState extends State<NotesView> {
                 title: Text(
                   note.title,
                   style: TextStyle(
-                    decoration:
-                        note.isCompleted ? TextDecoration.lineThrough : null,
+                    decoration: note.isCompleted
+                        ? TextDecoration.lineThrough
+                        : null,
                   ),
                 ),
                 subtitle: Text(note.dateText),

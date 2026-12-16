@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../models/product.dart';
 
 // ---------- События ----------
@@ -42,10 +43,7 @@ class CartState extends Equatable {
     required this.count,
   });
 
-  const CartState.empty()
-      : items = const [],
-        totalPrice = 0,
-        count = 0;
+  const CartState.empty() : items = const [], totalPrice = 0, count = 0;
 
   factory CartState.fromItems(List<Product> items) {
     return CartState(

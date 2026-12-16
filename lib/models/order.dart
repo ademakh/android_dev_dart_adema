@@ -1,16 +1,8 @@
 import 'cart_line.dart';
 
-enum DeliveryMethod {
-  courier,
-  pickup,
-}
+enum DeliveryMethod { courier, pickup }
 
-enum OrderStatus {
-  accepted,
-  cooking,
-  onTheWay,
-  delivered,
-}
+enum OrderStatus { accepted, cooking, onTheWay, delivered }
 
 class FoodOrder {
   final String id;
@@ -33,8 +25,7 @@ class FoodOrder {
     required this.deliveryFee,
   }) : lines = List.unmodifiable(lines);
 
-  int get subtotal =>
-      lines.fold(0, (sum, item) => sum + item.subtotal);
+  int get subtotal => lines.fold(0, (sum, item) => sum + item.subtotal);
 
   int get total => subtotal + deliveryFee;
 
@@ -91,12 +82,9 @@ class FoodOrder {
       id: json['id'] as String,
       createdAt: DateTime.parse(json['createdAt'] as String),
       lines: (json['lines'] as List<dynamic>)
-          .map((item) =>
-          CartLine.fromJson(item as Map<String, dynamic>))
+          .map((item) => CartLine.fromJson(item as Map<String, dynamic>))
           .toList(),
-      method: DeliveryMethod.values.byName(
-        json['method'] as String,
-      ),
+      method: DeliveryMethod.values.byName(json['method'] as String),
       address: json['address'] as String,
       phone: json['phone'] as String,
       comment: json['comment'] as String,

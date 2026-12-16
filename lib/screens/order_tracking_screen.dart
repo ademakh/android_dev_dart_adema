@@ -7,37 +7,28 @@ import '../models/order.dart';
 class OrderTrackingScreen extends StatefulWidget {
   final FoodOrder order;
 
-  const OrderTrackingScreen({
-    super.key,
-    required this.order,
-  });
+  const OrderTrackingScreen({super.key, required this.order});
 
   @override
-  State<OrderTrackingScreen> createState() =>
-      _OrderTrackingScreenState();
+  State<OrderTrackingScreen> createState() => _OrderTrackingScreenState();
 }
 
-class _OrderTrackingScreenState
-    extends State<OrderTrackingScreen> {
+class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
 
-    _timer = Timer.periodic(
-      const Duration(seconds: 1),
-          (timer) {
-        if (!mounted) return;
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
 
-        setState(() {});
+      setState(() {});
 
-        if (widget.order.statusAt(DateTime.now()) ==
-            OrderStatus.delivered) {
-          timer.cancel();
-        }
-      },
-    );
+      if (widget.order.statusAt(DateTime.now()) == OrderStatus.delivered) {
+        timer.cancel();
+      }
+    });
   }
 
   @override
@@ -61,9 +52,7 @@ class _OrderTrackingScreenState
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Отслеживание заказа'),
-      ),
+      appBar: AppBar(title: const Text('Отслеживание заказа')),
 
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -79,10 +68,7 @@ class _OrderTrackingScreenState
           Text(
             'Заказ №${order.id}',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 12),
@@ -95,9 +81,7 @@ class _OrderTrackingScreenState
 
           const SizedBox(height: 16),
 
-          LinearProgressIndicator(
-            value: (currentStatus.index + 1) / 4,
-          ),
+          LinearProgressIndicator(value: (currentStatus.index + 1) / 4),
 
           const SizedBox(height: 24),
 
@@ -133,10 +117,7 @@ class _OrderTrackingScreenState
                 children: [
                   const Text(
                     'Информация о заказе',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
 
                   const SizedBox(height: 12),
@@ -147,7 +128,7 @@ class _OrderTrackingScreenState
                   for (final item in order.lines)
                     Text(
                       '${item.recipe.name} × ${item.quantity}'
-                          ' — ${item.subtotal} ₸',
+                      ' — ${item.subtotal} ₸',
                     ),
 
                   Text('Доставка: ${order.deliveryFee} ₸'),
@@ -170,7 +151,7 @@ class _OrderTrackingScreenState
 
           const Text(
             'Демонстрационный режим: статус меняется '
-                'каждые 15 секунд.',
+            'каждые 15 секунд.',
             textAlign: TextAlign.center,
           ),
 

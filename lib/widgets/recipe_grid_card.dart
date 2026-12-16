@@ -8,11 +8,7 @@ class RecipeGridCard extends StatelessWidget {
   final Recipe recipe;
   final VoidCallback onTap;
 
-  const RecipeGridCard({
-    super.key,
-    required this.recipe,
-    required this.onTap,
-  });
+  const RecipeGridCard({super.key, required this.recipe, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -42,13 +38,8 @@ class RecipeGridCard extends StatelessWidget {
                       recipe.image,
                       fit: BoxFit.cover,
 
-                      errorBuilder: (_, __, ___) =>
-                      const Center(
-                        child: Icon(
-                          Icons.restaurant,
-                          size: 50,
-                        ),
-                      ),
+                      errorBuilder: (_, _, _) =>
+                          const Center(child: Icon(Icons.restaurant, size: 50)),
                     ),
                   ),
 
@@ -60,8 +51,7 @@ class RecipeGridCard extends StatelessWidget {
                       animation: appData,
 
                       builder: (context, child) {
-                        final liked =
-                        appData.isFavorite(recipe);
+                        final liked = appData.isFavorite(recipe);
 
                         return Material(
                           color: Colors.white,
@@ -69,9 +59,7 @@ class RecipeGridCard extends StatelessWidget {
 
                           child: IconButton(
                             icon: Icon(
-                              liked
-                                  ? Icons.favorite
-                                  : Icons.favorite_border,
+                              liked ? Icons.favorite : Icons.favorite_border,
 
                               color: Colors.red,
                             ),
@@ -92,8 +80,7 @@ class RecipeGridCard extends StatelessWidget {
               padding: const EdgeInsets.all(10),
 
               child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
                   Text(
@@ -124,9 +111,7 @@ class RecipeGridCard extends StatelessWidget {
                           '${recipe.price} ₸',
 
                           style: TextStyle(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primary,
+                            color: Theme.of(context).colorScheme.primary,
 
                             fontWeight: FontWeight.bold,
                           ),
@@ -141,15 +126,11 @@ class RecipeGridCard extends StatelessWidget {
 
                           label: Text('$quantity'),
 
-                          child: const Icon(
-                            Icons.add_shopping_cart,
-                          ),
+                          child: const Icon(Icons.add_shopping_cart),
                         ),
 
                         onPressed: () {
-                          context
-                              .read<CartProvider>()
-                              .add(recipe);
+                          context.read<CartProvider>().add(recipe);
                         },
                       ),
                     ],

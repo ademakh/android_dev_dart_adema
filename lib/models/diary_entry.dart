@@ -35,7 +35,8 @@ class DiaryEntry {
       id: (json['id'] as String?) ?? '',
       imagePath: (json['imagePath'] as String?) ?? '',
       caption: (json['caption'] as String?) ?? '',
-      timestamp: DateTime.tryParse((json['timestamp'] as String?) ?? '') ??
+      timestamp:
+          DateTime.tryParse((json['timestamp'] as String?) ?? '') ??
           DateTime.now(),
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),

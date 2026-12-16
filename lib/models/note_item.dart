@@ -13,11 +13,11 @@ class NoteItem {
 
   // Объект -> Map (потом jsonEncode превратит это в строку)
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'dateText': dateText,
-        'isCompleted': isCompleted,
-      };
+    'id': id,
+    'title': title,
+    'dateText': dateText,
+    'isCompleted': isCompleted,
+  };
 
   // Map -> объект (после jsonDecode)
   factory NoteItem.fromJson(Map<String, dynamic> json) {

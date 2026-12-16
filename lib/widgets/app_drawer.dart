@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../services/local_storage.dart';
 
 /// Боковое меню: имя пользователя и тёмная тема (сохраняются на диск).
@@ -26,9 +27,8 @@ class _AppDrawerState extends State<AppDrawer> {
     if (!mounted) return;
 
     Navigator.pop(context); // закрываем меню
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Имя сохранено')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Имя сохранено')));
   }
 
   @override

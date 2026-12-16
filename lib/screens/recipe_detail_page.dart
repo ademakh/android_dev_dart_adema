@@ -4,15 +4,14 @@ import 'package:provider/provider.dart';
 import '../app_data.dart';
 import '../providers/cart_provider.dart';
 
+import 'package:flutter/services.dart';
+
 import 'cart_page.dart';
 
 class RecipeDetailPage extends StatelessWidget {
   final Recipe recipe;
 
-  const RecipeDetailPage({
-    super.key,
-    required this.recipe,
-  });
+  const RecipeDetailPage({super.key, required this.recipe});
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +24,23 @@ class RecipeDetailPage extends StatelessWidget {
         title: const Text('Блюдо'),
 
         actions: [
+          IconButton(
+            tooltip: 'Поделиться блюдом',
+
+            icon: const Icon(Icons.share_outlined),
+
+            onPressed: () async {
+              await Clipboard.setData(
+                ClipboardData(text: 'narxoz://store/product/${recipe.id}'),
+              );
+
+              if (!context.mounted) return;
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Ссылка скопирована')),
+              );
+            },
+          ),
           AnimatedBuilder(
             animation: appData,
 
@@ -33,9 +49,7 @@ class RecipeDetailPage extends StatelessWidget {
 
               return IconButton(
                 icon: Icon(
-                  liked
-                      ? Icons.favorite
-                      : Icons.favorite_border,
+                  liked ? Icons.favorite : Icons.favorite_border,
 
                   color: liked ? Colors.red : null,
                 ),
@@ -55,17 +69,13 @@ class RecipeDetailPage extends StatelessWidget {
 
               label: Text('${cart.count}'),
 
-              child: const Icon(
-                Icons.shopping_bag_outlined,
-              ),
+              child: const Icon(Icons.shopping_bag_outlined),
             ),
 
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const CartPage(),
-                ),
+                MaterialPageRoute(builder: (_) => const CartPage()),
               );
             },
           ),
@@ -83,13 +93,9 @@ class RecipeDetailPage extends StatelessWidget {
               width: double.infinity,
               fit: BoxFit.cover,
 
-              errorBuilder: (_, __, ___) =>
-              const SizedBox(
+              errorBuilder: (_, _, _) => const SizedBox(
                 height: 280,
-                child: Icon(
-                  Icons.restaurant,
-                  size: 80,
-                ),
+                child: Icon(Icons.restaurant, size: 80),
               ),
             ),
           ),
@@ -98,8 +104,7 @@ class RecipeDetailPage extends StatelessWidget {
             padding: const EdgeInsets.all(20),
 
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
                 Text(
@@ -119,21 +124,14 @@ class RecipeDetailPage extends StatelessWidget {
 
                   children: [
                     Chip(
-                      avatar: const Icon(
-                        Icons.star,
-                        color: Colors.amber,
-                      ),
+                      avatar: const Icon(Icons.star, color: Colors.amber),
 
                       label: Text('${recipe.rating}'),
                     ),
 
-                    Chip(
-                      label: Text(recipe.category),
-                    ),
+                    Chip(label: Text(recipe.category)),
 
-                    Chip(
-                      label: Text('${recipe.price} ₸'),
-                    ),
+                    Chip(label: Text('${recipe.price} ₸')),
                   ],
                 ),
 
@@ -142,10 +140,7 @@ class RecipeDetailPage extends StatelessWidget {
                 const Text(
                   'Ингредиенты',
 
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 12),
@@ -167,32 +162,20 @@ class RecipeDetailPage extends StatelessWidget {
                 const Text(
                   'Как приготовить',
 
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 12),
 
-                for (
-                var i = 0;
-                i < recipe.steps.length;
-                i++
-                )
+                for (var i = 0; i < recipe.steps.length; i++)
                   Padding(
-                    padding:
-                    const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.only(bottom: 16),
 
                     child: Row(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
 
                       children: [
-                        CircleAvatar(
-                          radius: 16,
-                          child: Text('${i + 1}'),
-                        ),
+                        CircleAvatar(radius: 16, child: Text('${i + 1}')),
 
                         const SizedBox(width: 12),
 
@@ -200,9 +183,7 @@ class RecipeDetailPage extends StatelessWidget {
                           child: Text(
                             recipe.steps[i],
 
-                            style: const TextStyle(
-                              fontSize: 16,
-                            ),
+                            style: const TextStyle(fontSize: 16),
                           ),
                         ),
                       ],
@@ -218,9 +199,7 @@ class RecipeDetailPage extends StatelessWidget {
         minimum: const EdgeInsets.all(16),
 
         child: FilledButton.icon(
-          icon: const Icon(
-            Icons.add_shopping_cart,
-          ),
+          icon: const Icon(Icons.add_shopping_cart),
 
           label: Text(
             quantity == 0

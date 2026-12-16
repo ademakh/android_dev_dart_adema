@@ -9,8 +9,7 @@ class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
 
   @override
-  State<CheckoutScreen> createState() =>
-      _CheckoutScreenState();
+  State<CheckoutScreen> createState() => _CheckoutScreenState();
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
@@ -50,19 +49,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(
-          builder: (_) => OrderTrackingScreen(order: order),
-        ),
-            (route) => route.isFirst,
+        MaterialPageRoute(builder: (_) => OrderTrackingScreen(order: order)),
+        (route) => route.isFirst,
       );
     } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Ошибка сохранения заказа'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Ошибка сохранения заказа')));
     }
   }
 
@@ -70,17 +65,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
 
-    final deliveryFee = FoodOrder.feeFor(
-      _method,
-      cart.totalPrice,
-    );
+    final deliveryFee = FoodOrder.feeFor(_method, cart.totalPrice);
 
     final total = cart.totalPrice + deliveryFee;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Оформление заказа'),
-      ),
+      appBar: AppBar(title: const Text('Оформление заказа')),
 
       body: Form(
         key: _formKey,
@@ -89,10 +79,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           children: [
             const Text(
               'Способ получения',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 16),
@@ -108,10 +95,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   onSelected: cart.placing
                       ? null
                       : (_) {
-                    setState(() {
-                      _method = DeliveryMethod.courier;
-                    });
-                  },
+                          setState(() {
+                            _method = DeliveryMethod.courier;
+                          });
+                        },
                 ),
 
                 ChoiceChip(
@@ -121,10 +108,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   onSelected: cart.placing
                       ? null
                       : (_) {
-                    setState(() {
-                      _method = DeliveryMethod.pickup;
-                    });
-                  },
+                          setState(() {
+                            _method = DeliveryMethod.pickup;
+                          });
+                        },
                 ),
               ],
             ),
@@ -155,9 +142,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 },
               ),
             ] else
-              const Text(
-                'Учебная точка самовывоза FoodGo, Алматы',
-              ),
+              const Text('Учебная точка самовывоза FoodGo, Алматы'),
 
             const SizedBox(height: 16),
 
@@ -172,10 +157,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 prefixIcon: Icon(Icons.phone),
               ),
               validator: (value) {
-                final digits = (value ?? '').replaceAll(
-                  RegExp(r'\D'),
-                  '',
-                );
+                final digits = (value ?? '').replaceAll(RegExp(r'\D'), '');
 
                 if (digits.length < 10 || digits.length > 15) {
                   return 'Введите корректный номер';
@@ -202,10 +184,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
             const Text(
               'Способ оплаты',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
 
             const Card(
@@ -235,9 +214,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     for (final item in cart.lines)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          '${item.recipe.name} × ${item.quantity}',
-                        ),
+                        title: Text('${item.recipe.name} × ${item.quantity}'),
                         subtitle: Text('${item.subtotal} ₸'),
                       ),
 
@@ -268,17 +245,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             const SizedBox(height: 20),
 
             FilledButton(
-              onPressed: cart.placing || cart.count == 0
-                  ? null
-                  : _confirmOrder,
+              onPressed: cart.placing || cart.count == 0 ? null : _confirmOrder,
               child: cart.placing
                   ? const SizedBox(
-                height: 22,
-                width: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                ),
-              )
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Text('Подтвердить заказ'),
             ),
           ],

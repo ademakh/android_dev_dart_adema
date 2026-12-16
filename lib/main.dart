@@ -1,56 +1,177 @@
+import 'dart:async';
+
+import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
+
 import 'blocs/auth_cubit.dart';
 import 'blocs/cart_bloc.dart';
+
 import 'providers/cart_provider.dart';
+
 import 'screens/home_page.dart';
-import 'screens/login_screen.dart';
+import 'screens/recipe_detail_page.dart';
+
 import 'services/local_storage.dart';
 import 'services/secure_session.dart';
+import 'services/deep_links.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  final links = AppLinks();
+
   await LocalStorage.init();
   await SecureSession.init();
 
-  runApp(const MyApp());
+  runApp(MyApp(links: links));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MyApp extends StatefulWidget {
+  final AppLinks? links;
+
+  const MyApp({super.key, this.links});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+  StreamSubscription<Uri>? _subscription;
+
+  Uri? _lastLink;
+  DateTime? _lastLinkTime;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final links = widget.links;
+
+    if (links != null) {
+      _subscription = links.uriLinkStream.listen(
+        _handleLink,
+
+        onError: (Object error) {
+          debugPrint('Deep link error: $error');
+        },
+      );
+
+      _readInitialLink(links);
+    }
+  }
+
+  Future<void> _readInitialLink(AppLinks links) async {
+    try {
+      final uri = await links.getInitialLink();
+
+      if (uri != null) {
+        _handleLink(uri);
+      }
+    } catch (_) {}
+  }
+
+  void _handleLink(Uri uri) {
+    if (!mounted) return;
+
+    final now = DateTime.now();
+
+    if (_lastLink == uri &&
+        _lastLinkTime != null &&
+        now.difference(_lastLinkTime!).inSeconds < 3) {
+      return;
+    }
+
+    _lastLink = uri;
+    _lastLinkTime = now;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _openLink(uri);
+    });
+
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  Future<void> _openLink(Uri uri) async {
+    final recipe = await DeepLinks.resolve(uri);
+
+    if (!mounted) return;
+
+    if (recipe == null) {
+      _messengerKey.currentState?.showSnackBar(
+        const SnackBar(content: Text('Блюдо не найдено')),
+      );
+
+      return;
+    }
+
+    final navigator = _navigatorKey.currentState;
+
+    if (navigator == null) return;
+
+    navigator.popUntil((route) => route.isFirst);
+
+    navigator.push(
+      MaterialPageRoute(builder: (_) => RecipeDetailPage(recipe: recipe)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+
+    super.dispose();
+  }
+
+  ThemeData _theme(Brightness brightness) {
+    return ThemeData(
+      useMaterial3: true,
+
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF176947),
+
+        brightness: brightness,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => AuthCubit()),
+
         BlocProvider(create: (_) => CartBloc()),
       ],
+
       child: ChangeNotifierProvider(
-        create: (_) => CartProvider(), // корзина рецептов (Provider)
+        create: (_) => CartProvider(),
+
         child: ValueListenableBuilder<bool>(
           valueListenable: LocalStorage.isDark,
+
           builder: (context, isDark, child) {
             return MaterialApp(
+              title: 'FoodGo',
+
+              navigatorKey: _navigatorKey,
+
+              scaffoldMessengerKey: _messengerKey,
+
               debugShowCheckedModeBanner: false,
-              title: 'User Registration',
+
+              theme: _theme(Brightness.light),
+
+              darkTheme: _theme(Brightness.dark),
+
               themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
-              theme: ThemeData(
-                colorScheme: ColorScheme.fromSeed(
-                  seedColor: Colors.deepPurple,
-                ),
-                useMaterial3: true,
-              ),
-              darkTheme: ThemeData(
-                colorScheme: ColorScheme.fromSeed(
-                  seedColor: Colors.deepPurple,
-                  brightness: Brightness.dark,
-                ),
-                useMaterial3: true,
-              ),
-              home: const LoginScreen(), // LW12: вход через AuthCubit
+
+              home: const HomePage(),
             );
           },
         ),
@@ -90,9 +211,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
     if (!_acceptTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Please accept the Terms and Conditions.',
-          ),
+          content: Text('Please accept the Terms and Conditions.'),
           backgroundColor: Colors.red,
         ),
       );
@@ -101,7 +220,6 @@ class _RegistrationPageState extends State<RegistrationPage> {
 
     debugPrint('Full Name: ${_nameController.text.trim()}');
     debugPrint('Email: ${_emailController.text.trim()}');
-    debugPrint('Password: ${_passwordController.text}');
     debugPrint('Role: $_selectedRole');
     debugPrint('Terms accepted: $_acceptTerms');
 
@@ -109,9 +227,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
 
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (context) => const HomePage(),
-      ),
+      MaterialPageRoute(builder: (context) => const HomePage()),
     );
   }
 
@@ -150,10 +266,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
                 const Text(
                   'Create Your Account',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 25,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 24),
 
@@ -257,14 +370,8 @@ class _RegistrationPageState extends State<RegistrationPage> {
                     border: OutlineInputBorder(),
                   ),
                   items: const [
-                    DropdownMenuItem(
-                      value: 'Student',
-                      child: Text('Student'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'Teacher',
-                      child: Text('Teacher'),
-                    ),
+                    DropdownMenuItem(value: 'Student', child: Text('Student')),
+                    DropdownMenuItem(value: 'Teacher', child: Text('Teacher')),
                     DropdownMenuItem(
                       value: 'Developer',
                       child: Text('Developer'),
@@ -283,9 +390,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
-                  title: const Text(
-                    'I accept the Terms and Conditions',
-                  ),
+                  title: const Text('I accept the Terms and Conditions'),
                   value: _acceptTerms,
                   onChanged: (value) {
                     setState(() {

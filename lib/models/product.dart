@@ -22,8 +22,9 @@ class Product {
   factory Product.fromJson(Map<String, dynamic> json) {
     // rating в API лежит вложенным объектом: {"rate": 3.9, "count": 120}
     final ratingJson = json['rating'];
-    final ratingMap =
-    ratingJson is Map<String, dynamic> ? ratingJson : <String, dynamic>{};
+    final ratingMap = ratingJson is Map<String, dynamic>
+        ? ratingJson
+        : <String, dynamic>{};
 
     return Product(
       id: ((json['id'] as num?) ?? 0).toInt(),
@@ -37,4 +38,4 @@ class Product {
       reviewCount: ((ratingMap['count'] as num?) ?? 0).toInt(),
     );
   }
-}
+}

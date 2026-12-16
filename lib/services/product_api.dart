@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+
 import '../models/product.dart';
 import 'local_storage.dart';
 
@@ -56,10 +57,7 @@ class ProductApi {
         );
       }
       if (code >= 400) {
-        throw ApiException(
-          'Ошибка запроса ($code)',
-          type: ApiErrorType.client,
-        );
+        throw ApiException('Ошибка запроса ($code)', type: ApiErrorType.client);
       }
       throw ApiException('Неожиданный ответ сервера ($code)');
     } on TimeoutException {

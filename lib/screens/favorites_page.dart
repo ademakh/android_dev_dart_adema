@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../app_data.dart';
 import 'recipe_detail_page.dart';
 
@@ -8,9 +9,7 @@ class FavoritesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Избранное'),
-      ),
+      appBar: AppBar(title: const Text('Избранное')),
       body: AnimatedBuilder(
         animation: appData,
         builder: (context, child) {
@@ -19,9 +18,7 @@ class FavoritesPage extends StatelessWidget {
               .toList();
 
           if (favoriteRecipes.isEmpty) {
-            return const Center(
-              child: Text('В избранном пока нет рецептов'),
-            );
+            return const Center(child: Text('В избранном пока нет рецептов'));
           }
 
           return ListView.builder(
@@ -49,17 +46,13 @@ class FavoritesPage extends StatelessWidget {
                       width: 65,
                       height: 65,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                      const Icon(Icons.restaurant),
+                      errorBuilder: (_, _, _) => const Icon(Icons.restaurant),
                     ),
                   ),
                   title: Text(recipe.name),
                   subtitle: Text('${recipe.price} ₸'),
                   trailing: IconButton(
-                    icon: const Icon(
-                      Icons.favorite,
-                      color: Colors.deepOrange,
-                    ),
+                    icon: const Icon(Icons.favorite, color: Colors.deepOrange),
                     onPressed: () {
                       appData.toggleFavorite(recipe);
                     },
@@ -72,4 +65,4 @@ class FavoritesPage extends StatelessWidget {
       ),
     );
   }
-}
+}

@@ -22,10 +22,7 @@ class AuthSuccess extends AuthState {
   final String username;
   final String email;
 
-  const AuthSuccess({
-    required this.username,
-    required this.email,
-  });
+  const AuthSuccess({required this.username, required this.email});
 
   @override
   List<Object?> get props => [username, email];
@@ -49,19 +46,14 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> login(String email, String password) async {
     emit(const AuthLoading());
 
-    await Future.delayed(
-      const Duration(milliseconds: 800),
-    );
+    await Future.delayed(const Duration(milliseconds: 800));
 
     if (isClosed) return;
 
     final cleanEmail = email.trim().toLowerCase();
 
-    if (cleanEmail != _validEmail ||
-        password != _validPassword) {
-      emit(
-        const AuthError('Неверный email или пароль'),
-      );
+    if (cleanEmail != _validEmail || password != _validPassword) {
+      emit(const AuthError('Неверный email или пароль'));
       return;
     }
 
@@ -71,19 +63,12 @@ class AuthCubit extends Cubit<AuthState> {
       if (isClosed) return;
 
       emit(
-        AuthSuccess(
-          username: cleanEmail.split('@').first,
-          email: cleanEmail,
-        ),
+        AuthSuccess(username: cleanEmail.split('@').first, email: cleanEmail),
       );
     } catch (_) {
       if (isClosed) return;
 
-      emit(
-        const AuthError(
-          'Ошибка сохранения защищённой сессии',
-        ),
-      );
+      emit(const AuthError('Ошибка сохранения защищённой сессии'));
     }
   }
 }

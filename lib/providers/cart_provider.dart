@@ -18,22 +18,15 @@ class CartProvider extends ChangeNotifier {
     try {
       if (data != null) {
         _lines = (data['cart'] as List<dynamic>)
-            .map((item) => CartLine.fromJson(
-          item as Map<String, dynamic>,
-        ))
+            .map((item) => CartLine.fromJson(item as Map<String, dynamic>))
             .toList();
 
         _orders = (data['orders'] as List<dynamic>)
-            .map((item) => FoodOrder.fromJson(
-          item as Map<String, dynamic>,
-        ))
+            .map((item) => FoodOrder.fromJson(item as Map<String, dynamic>))
             .toList();
       } else {
         _lines = LocalStorage.loadCart()
-            .map((recipe) => CartLine(
-          recipe: recipe,
-          quantity: 1,
-        ))
+            .map((recipe) => CartLine(recipe: recipe, quantity: 1))
             .toList();
       }
     } catch (_) {
@@ -44,19 +37,15 @@ class CartProvider extends ChangeNotifier {
 
   List<CartLine> get lines => List.unmodifiable(_lines);
 
-  List<FoodOrder> get orders =>
-      List.unmodifiable(_orders);
+  List<FoodOrder> get orders => List.unmodifiable(_orders);
 
-  List<Recipe> get items =>
-      _lines.map((line) => line.recipe).toList();
+  List<Recipe> get items => _lines.map((line) => line.recipe).toList();
 
   bool get placing => _placing;
 
-  int get count =>
-      _lines.fold(0, (sum, line) => sum + line.quantity);
+  int get count => _lines.fold(0, (sum, line) => sum + line.quantity);
 
-  int get totalPrice =>
-      _lines.fold(0, (sum, line) => sum + line.subtotal);
+  int get totalPrice => _lines.fold(0, (sum, line) => sum + line.subtotal);
 
   int quantityOf(Recipe recipe) {
     for (final line in _lines) {
@@ -70,10 +59,7 @@ class CartProvider extends ChangeNotifier {
 
   bool contains(Recipe recipe) => quantityOf(recipe) > 0;
 
-  Map<String, dynamic> _snapshot(
-      List<CartLine> lines,
-      List<FoodOrder> orders,
-      ) {
+  Map<String, dynamic> _snapshot(List<CartLine> lines, List<FoodOrder> orders) {
     return {
       'cart': lines.map((item) => item.toJson()).toList(),
       'orders': orders.map((item) => item.toJson()).toList(),
@@ -81,9 +67,7 @@ class CartProvider extends ChangeNotifier {
   }
 
   Future<void> _persist(Map<String, dynamic> data) {
-    final next = _pending.then(
-          (_) => LocalStorage.saveDelivery(data),
-    );
+    final next = _pending.then((_) => LocalStorage.saveDelivery(data));
 
     _pending = next.catchError((Object error) {
       debugPrint('Storage error: $error');
@@ -95,9 +79,7 @@ class CartProvider extends ChangeNotifier {
   void _changed() {
     notifyListeners();
 
-    _persist(
-      _snapshot(_lines, _orders),
-    ).catchError((Object _) {});
+    _persist(_snapshot(_lines, _orders)).catchError((Object _) {});
   }
 
   void setQuantity(Recipe recipe, int quantity) {
@@ -105,24 +87,16 @@ class CartProvider extends ChangeNotifier {
 
     final value = quantity.clamp(0, 99).toInt();
 
-    final index = _lines.indexWhere(
-          (item) => item.recipe.id == recipe.id,
-    );
+    final index = _lines.indexWhere((item) => item.recipe.id == recipe.id);
 
     if (index == -1) {
       if (value > 0) {
-        _lines.add(CartLine(
-          recipe: recipe,
-          quantity: value,
-        ));
+        _lines.add(CartLine(recipe: recipe, quantity: value));
       }
     } else if (value == 0) {
       _lines.removeAt(index);
     } else {
-      _lines[index] = CartLine(
-        recipe: recipe,
-        quantity: value,
-      );
+      _lines[index] = CartLine(recipe: recipe, quantity: value);
     }
 
     _changed();
@@ -178,18 +152,13 @@ class CartProvider extends ChangeNotifier {
       address: address.trim(),
       phone: phone.trim(),
       comment: comment.trim(),
-      deliveryFee: FoodOrder.feeFor(
-        method,
-        totalPrice,
-      ),
+      deliveryFee: FoodOrder.feeFor(method, totalPrice),
     );
 
     final updatedOrders = [order, ..._orders];
 
     try {
-      await _persist(
-        _snapshot([], updatedOrders),
-      );
+      await _persist(_snapshot([], updatedOrders));
 
       _lines = [];
       _orders = updatedOrders;
