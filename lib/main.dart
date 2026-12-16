@@ -7,13 +7,13 @@ import 'providers/cart_provider.dart';
 import 'screens/home_page.dart';
 import 'screens/login_screen.dart';
 import 'services/local_storage.dart';
+import 'services/secure_session.dart';
 
 Future<void> main() async {
-  // Без этого нельзя обращаться к платформе до runApp()
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Читаем сохранённые настройки ДО первого кадра -> нет белой вспышки
   await LocalStorage.init();
+  await SecureSession.init();
 
   runApp(const MyApp());
 }

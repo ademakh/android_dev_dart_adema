@@ -1,7 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-// ---------- Состояния ----------
+import '../services/secure_session.dart';
+
 abstract class AuthState extends Equatable {
   const AuthState();
 
@@ -21,7 +22,10 @@ class AuthSuccess extends AuthState {
   final String username;
   final String email;
 
-  const AuthSuccess({required this.username, required this.email});
+  const AuthSuccess({
+    required this.username,
+    required this.email,
+  });
 
   @override
   List<Object?> get props => [username, email];
@@ -36,7 +40,6 @@ class AuthError extends AuthState {
   List<Object?> get props => [message];
 }
 
-// ---------- Cubit ----------
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit() : super(const AuthInitial());
 
@@ -46,19 +49,41 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> login(String email, String password) async {
     emit(const AuthLoading());
 
-    // Имитация запроса на сервер
-    await Future.delayed(const Duration(seconds: 2));
+    await Future.delayed(
+      const Duration(milliseconds: 800),
+    );
+
     if (isClosed) return;
 
     final cleanEmail = email.trim().toLowerCase();
 
-    if (cleanEmail == _validEmail && password == _validPassword) {
-      emit(AuthSuccess(
-        username: cleanEmail.split('@').first,
-        email: cleanEmail,
-      ));
-    } else {
-      emit(const AuthError('Неверный email или пароль'));
+    if (cleanEmail != _validEmail ||
+        password != _validPassword) {
+      emit(
+        const AuthError('Неверный email или пароль'),
+      );
+      return;
+    }
+
+    try {
+      await SecureSession.signIn(cleanEmail);
+
+      if (isClosed) return;
+
+      emit(
+        AuthSuccess(
+          username: cleanEmail.split('@').first,
+          email: cleanEmail,
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+
+      emit(
+        const AuthError(
+          'Ошибка сохранения защищённой сессии',
+        ),
+      );
     }
   }
 }

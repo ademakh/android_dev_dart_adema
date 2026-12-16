@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../blocs/auth_cubit.dart';
 import 'home_page.dart';
 
@@ -12,17 +13,21 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
+
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+
+  bool _hidePassword = true;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+
     super.dispose();
   }
 
-  void _submit() {
+  void _login() {
     if (!_formKey.currentState!.validate()) return;
 
     context.read<AuthCubit>().login(
@@ -34,105 +39,163 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Вход')),
+      appBar: AppBar(
+        title: const Text('FoodGo'),
+      ),
+
       body: BlocConsumer<AuthCubit, AuthState>(
-        // LISTENER: одноразовые действия (SnackBar и переход на другой экран)
         listener: (context, state) {
           if (state is AuthError) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: Colors.red,
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-          } else if (state is AuthSuccess) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const HomePage()),
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+              ),
             );
           }
+
+          if (state is AuthSuccess) {
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            } else {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const HomePage(),
+                ),
+              );
+            }
+          }
         },
-        // BUILDER: только отрисовка виджетов
+
         builder: (context, state) {
           final loading = state is AuthLoading;
 
           return Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Icon(
-                      Icons.lock_outline,
-                      size: 80,
-                      color: Colors.deepPurple,
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Добро пожаловать',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 25,
-                        fontWeight: FontWeight.bold,
+
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: 450,
+                ),
+
+                child: Form(
+                  key: _formKey,
+
+                  child: Column(
+                    crossAxisAlignment:
+                    CrossAxisAlignment.stretch,
+
+                    children: [
+                      Icon(
+                        Icons.restaurant_menu,
+                        size: 90,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .primary,
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                    TextFormField(
-                      controller: _emailController,
-                      enabled: !loading,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        hintText: 'student@narxoz.kz',
-                        prefixIcon: Icon(Icons.email),
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Введите email';
-                        }
-                        if (!value.contains('@')) {
-                          return 'Некорректный email';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _passwordController,
-                      enabled: !loading,
-                      obscureText: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Пароль',
-                        prefixIcon: Icon(Icons.lock),
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Введите пароль';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      height: 50,
-                      child: loading
-                          ? const Center(child: CircularProgressIndicator())
-                          : ElevatedButton(
-                        onPressed: _submit,
-                        child: const Text(
-                          'Войти',
-                          style: TextStyle(fontSize: 18),
+
+                      const SizedBox(height: 20),
+
+                      const Text(
+                        'Добро пожаловать в FoodGo',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    ),
-                  ],
+
+                      const SizedBox(height: 30),
+
+                      TextFormField(
+                        controller: _emailController,
+                        enabled: !loading,
+
+                        keyboardType:
+                        TextInputType.emailAddress,
+
+                        decoration: const InputDecoration(
+                          labelText: 'Email',
+                          prefixIcon: Icon(Icons.email_outlined),
+                          border: OutlineInputBorder(),
+                        ),
+
+                        validator: (value) {
+                          if (value == null ||
+                              !value.contains('@')) {
+                            return 'Введите корректный email';
+                          }
+
+                          return null;
+                        },
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      TextFormField(
+                        controller: _passwordController,
+                        enabled: !loading,
+
+                        obscureText: _hidePassword,
+
+                        decoration: InputDecoration(
+                          labelText: 'Пароль',
+                          prefixIcon:
+                          const Icon(Icons.lock_outline),
+                          border: const OutlineInputBorder(),
+
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _hidePassword
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                            ),
+
+                            onPressed: () {
+                              setState(() {
+                                _hidePassword = !_hidePassword;
+                              });
+                            },
+                          ),
+                        ),
+
+                        validator: (value) {
+                          if (value == null ||
+                              value.length < 6) {
+                            return 'Минимум 6 символов';
+                          }
+
+                          return null;
+                        },
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      FilledButton(
+                        onPressed: loading ? null : _login,
+
+                        child: loading
+                            ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child:
+                          CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
+                        )
+                            : const Text('Войти'),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      const Text(
+                        'Учебный аккаунт:\n'
+                            'student@narxoz.kz / 123456',
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
