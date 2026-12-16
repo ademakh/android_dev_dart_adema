@@ -1,16 +1,25 @@
-import 'photo_diary_screen.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../app_data.dart';
 import '../providers/cart_provider.dart';
-import 'cart_page.dart';
-import 'favorites_page.dart';
-import 'recipe_detail_page.dart';
+
+import '../services/menu_api.dart';
+import '../services/secure_session.dart';
+
 import '../widgets/app_drawer.dart';
-import '../widgets/empty_state.dart';
 import '../widgets/notes_view.dart';
 import '../widgets/recipe_grid_card.dart';
 import '../widgets/recipe_list_item.dart';
+
+import 'cart_page.dart';
+import 'favorites_page.dart';
+import 'recipe_detail_page.dart';
+import 'orders_history_screen.dart';
+import 'photo_diary_screen.dart';
+import 'login_screen.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -20,262 +29,615 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  String search = '';
-  int currentTab = 0; // 0 = List Feed, 1 = Grid Catalog, 2 = Notes
-  bool get isGridView => currentTab == 1;
-  bool get isNotesTab => currentTab == 2;
+  final _searchController = TextEditingController();
 
-  void openRecipe(Recipe recipe) {
+  Timer? _debounce;
+
+  String _search = '';
+  String? _category;
+
+  bool _loading = false;
+  bool _error = false;
+  bool _grid = true;
+  bool _notes = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final cached = MenuApi.cached();
+
+    if (cached.isNotEmpty) {
+      appData.replaceOnlineRecipes(cached);
+    }
+
+    _loadMenu();
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+
+    super.dispose();
+  }
+
+  Future<void> _loadMenu() async {
+    if (_loading) return;
+
+    setState(() {
+      _loading = true;
+      _error = false;
+    });
+
+    try {
+      final recipes = await MenuApi.fetchMenu();
+
+      if (!mounted) return;
+
+      appData.replaceOnlineRecipes(recipes);
+
+      setState(() {
+        _category = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _error = true;
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  void _onSearch(String value) {
+    _debounce?.cancel();
+
+    _debounce = Timer(
+      const Duration(milliseconds: 300),
+          () {
+        if (!mounted) return;
+
+        setState(() {
+          _search = value.trim().toLowerCase();
+        });
+      },
+    );
+  }
+
+  void _open(Widget screen) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => RecipeDetailPage(recipe: recipe),
+        builder: (_) => screen,
       ),
     );
   }
 
-  // ---------- Pull-to-Refresh ----------
-  Future<void> _onRefresh() async {
-    // Имитация запроса в сеть: 1.5 секунды
-    await Future.delayed(const Duration(milliseconds: 1500));
-    if (!mounted) return;
-
-    setState(() {
-      appData.addNewRecipeToTop(); // новый рецепт попадает на index 0
-    });
+  void _openRecipe(Recipe recipe) {
+    _open(
+      RecipeDetailPage(recipe: recipe),
+    );
   }
 
-  // ---------- Swipe-to-Delete + UNDO ----------
   void _deleteRecipe(Recipe recipe) {
-    late int removedIndex;
+    final index = appData.removeFromCatalog(recipe);
 
-    setState(() {
-      removedIndex = appData.removeFromCatalog(recipe);
-    });
+    setState(() {});
 
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text('«${recipe.name}» удалён'),
-          action: SnackBarAction(
-            label: 'UNDO',
-            onPressed: () {
-              // Возвращаем рецепт на исходный индекс
-              appData.restoreToCatalog(recipe, removedIndex);
-              if (mounted) {
-                setState(() {});
-              }
-            },
-          ),
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${recipe.name} скрыто'),
+
+        action: SnackBarAction(
+          label: 'Вернуть',
+
+          onPressed: () {
+            appData.restoreToCatalog(recipe, index);
+
+            if (mounted) {
+              setState(() {});
+            }
+          },
         ),
-      );
+      ),
+    );
   }
 
-  Widget _dismissible(Recipe recipe, Widget child) {
+  Widget _dishCard(
+      Recipe recipe,
+      Widget child,
+      ) {
     return Dismissible(
-      key: ValueKey(recipe.id), // обязательный уникальный ключ
-      direction: DismissDirection.endToStart, // справа налево
+      key: ValueKey(recipe.id),
+
+      direction: DismissDirection.endToStart,
+
       background: Container(
-        color: Colors.red,
+        color: Colors.red.shade100,
         alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        child: const Icon(Icons.delete, color: Colors.white, size: 28),
+
+        padding: const EdgeInsets.all(12),
+
+        child: const Icon(
+          Icons.visibility_off,
+          color: Colors.red,
+        ),
       ),
+
       onDismissed: (_) => _deleteRecipe(recipe),
+
       child: child,
-    );
-  }
-
-  // ---------- Empty State ----------
-  void _resetCatalog() {
-    setState(appData.resetCatalog);
-  }
-
-  // ---------- List Feed ----------
-  Widget _buildList(List<Recipe> items) {
-    return ListView.separated(
-      physics: const AlwaysScrollableScrollPhysics(), // refresh работает всегда
-      itemCount: items.length,
-      separatorBuilder: (context, index) =>
-      const Divider(height: 1, thickness: 0.5),
-      itemBuilder: (context, index) {
-        final recipe = items[index];
-
-        return _dismissible(
-          recipe,
-          RecipeListItem(
-            recipe: recipe,
-            onTap: () => openRecipe(recipe),
-          ),
-        );
-      },
-    );
-  }
-
-  // ---------- Grid Catalog ----------
-  Widget _buildGrid(List<Recipe> items) {
-    return GridView.builder(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(12),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.72,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final recipe = items[index];
-
-        return _dismissible(
-          recipe,
-          RecipeGridCard(
-            recipe: recipe,
-            onTap: () => openRecipe(recipe),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildContent(List<Recipe> filteredRecipes) {
-    if (appData.catalog.isEmpty) {
-      return EmptyState(onReset: _resetCatalog);
-    }
-
-    if (filteredRecipes.isEmpty) {
-      return const Center(
-        child: Text('Рецепты не найдены'),
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: _onRefresh,
-      child: isGridView
-          ? _buildGrid(filteredRecipes)
-          : _buildList(filteredRecipes),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final filteredRecipes = appData.catalog.where((recipe) {
-      final query = search.toLowerCase();
+    final cart = context.watch<CartProvider>();
 
-      return recipe.name.toLowerCase().contains(query) ||
-          recipe.category.toLowerCase().contains(query);
+    final categories = appData.catalog
+        .map((recipe) => recipe.category)
+        .toSet()
+        .toList();
+
+    final filteredRecipes = appData.catalog.where((recipe) {
+      final matchesSearch =
+          recipe.name.toLowerCase().contains(_search) ||
+              recipe.category.toLowerCase().contains(_search);
+
+      final matchesCategory =
+          _category == null ||
+              recipe.category == _category;
+
+      return matchesSearch && matchesCategory;
     }).toList();
 
     return Scaffold(
-      drawer: const AppDrawer(), // профиль и тёмная тема
+      drawer: const AppDrawer(),
+
       appBar: AppBar(
         title: Text(
-          isNotesTab ? 'Заметки' : 'Мои рецепты',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          // Лаб 13: Photo Diary
-          IconButton(
-            tooltip: 'Photo Diary',
-            icon: const Icon(Icons.photo_camera_outlined),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const PhotoDiaryScreen(),
-                ),
-              );
-            },
+          _notes ? 'Заметки' : 'FoodGo',
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
           ),
+        ),
+
+        actions: [
           IconButton(
             tooltip: 'Избранное',
+
             icon: const Icon(Icons.favorite_border),
+
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const FavoritesPage(),
-                ),
-              );
+              _open(const FavoritesPage());
             },
           ),
-          // Живой бейдж корзины (Provider)
-          Consumer<CartProvider>(
-            builder: (context, cart, child) {
-              return IconButton(
-                tooltip: 'Корзина',
-                icon: Badge(
-                  isLabelVisible: cart.count > 0,
-                  label: Text('${cart.count}'),
-                  child: const Icon(Icons.shopping_cart_outlined),
-                ),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const CartPage(),
+
+          IconButton(
+            tooltip: 'Корзина',
+
+            icon: Badge(
+              isLabelVisible: cart.count > 0,
+
+              label: Text('${cart.count}'),
+
+              child: const Icon(
+                Icons.shopping_bag_outlined,
+              ),
+            ),
+
+            onPressed: () {
+              _open(const CartPage());
+            },
+          ),
+
+          PopupMenuButton<String>(
+            onSelected: (value) async {
+              if (value == 'diary') {
+                _open(const PhotoDiaryScreen());
+              } else if (value == 'login') {
+                _open(const LoginScreen());
+              } else if (value == 'logout') {
+                try {
+                  await SecureSession.signOut();
+
+                  if (!mounted) return;
+
+                  setState(() {});
+                } catch (_) {
+                  if (!mounted) return;
+
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Не удалось выйти из аккаунта',
+                      ),
                     ),
                   );
-                },
-              );
+                }
+              }
             },
+
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'diary',
+                child: Text('Photo Diary'),
+              ),
+
+              if (SecureSession.email.value == null)
+                const PopupMenuItem(
+                  value: 'login',
+                  child: Text('Войти'),
+                )
+              else
+                const PopupMenuItem(
+                  value: 'logout',
+                  child: Text('Выйти'),
+                ),
+            ],
           ),
         ],
       ),
-      // Нижняя панель: переключение между List и Grid
+
       bottomNavigationBar: NavigationBar(
-        selectedIndex: currentTab,
+        selectedIndex: _notes ? 2 : 0,
+
         onDestinationSelected: (index) {
+          if (index == 1) {
+            _open(const OrdersHistoryScreen());
+            return;
+          }
+
           setState(() {
-            currentTab = index;
+            _notes = index == 2;
           });
         },
+
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.view_list_outlined),
-            selectedIcon: Icon(Icons.view_list),
-            label: 'Список',
+            icon: Icon(Icons.restaurant_menu),
+            label: 'Каталог',
           ),
+
           NavigationDestination(
-            icon: Icon(Icons.grid_view_outlined),
-            selectedIcon: Icon(Icons.grid_view),
-            label: 'Сетка',
+            icon: Icon(Icons.receipt_long_outlined),
+            label: 'Заказы',
           ),
+
           NavigationDestination(
             icon: Icon(Icons.sticky_note_2_outlined),
-            selectedIcon: Icon(Icons.sticky_note_2),
             label: 'Заметки',
           ),
         ],
       ),
-      body: isNotesTab
+
+      body: _notes
           ? const NotesView()
-          : Column(
-            children: [
-              Padding(
+          : RefreshIndicator(
+        onRefresh: _loadMenu,
+
+        child: CustomScrollView(
+          physics:
+          const AlwaysScrollableScrollPhysics(),
+
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: TextField(
-                  onChanged: (value) {
-                    setState(() {
-                      search = value;
-                    });
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Поиск рецептов...',
-                    prefixIcon: const Icon(Icons.search),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+
+                child: Column(
+                  crossAxisAlignment:
+                  CrossAxisAlignment.start,
+
+                  children: [
+                    Container(
+                      width: double.infinity,
+
+                      padding:
+                      const EdgeInsets.all(20),
+
+                      decoration: BoxDecoration(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .primaryContainer,
+
+                        borderRadius:
+                        BorderRadius.circular(20),
+                      ),
+
+                      child: const Column(
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
+
+                        children: [
+                          Text(
+                            'Что сегодня на обед?',
+                            style: TextStyle(
+                              fontSize: 24,
+
+                              fontWeight:
+                              FontWeight.bold,
+                            ),
+                          ),
+
+                          SizedBox(height: 8),
+
+                          Text(
+                            'Алматы • Доставка и самовывоз',
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+
+                    const SizedBox(height: 20),
+
+                    TextField(
+                      controller: _searchController,
+
+                      onChanged: _onSearch,
+
+                      decoration: InputDecoration(
+                        hintText: 'Найти блюдо...',
+
+                        prefixIcon:
+                        const Icon(Icons.search),
+
+                        border: OutlineInputBorder(
+                          borderRadius:
+                          BorderRadius.circular(16),
+                        ),
+
+                        suffixIcon: IconButton(
+                          icon: const Icon(Icons.clear),
+
+                          onPressed: () {
+                            _searchController.clear();
+                            _debounce?.cancel();
+
+                            setState(() {
+                              _search = '';
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    if (_loading)
+                      const Row(
+                        children: [
+                          SizedBox(
+                            width: 24,
+                            height: 24,
+
+                            child:
+                            CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          ),
+
+                          SizedBox(width: 12),
+
+                          Expanded(
+                            child: Text(
+                              'Загрузка онлайн-меню...',
+                            ),
+                          ),
+                        ],
+                      ),
+
+                    if (_error)
+                      Card(
+                        child: Padding(
+                          padding:
+                          const EdgeInsets.all(12),
+
+                          child: Column(
+                            children: [
+                              const Text(
+                                'Ошибка подключения. '
+                                    'Показаны доступные блюда.',
+                              ),
+
+                              TextButton.icon(
+                                onPressed: _loadMenu,
+
+                                icon: const Icon(
+                                  Icons.refresh,
+                                ),
+
+                                label:
+                                const Text('Retry'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                    if (!_loading && !_error)
+                      const Text('Меню обновлено'),
+
+                    const SizedBox(height: 12),
+
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+
+                      child: Row(
+                        children: [
+                          ChoiceChip(
+                            label: const Text('Все'),
+
+                            selected: _category == null,
+
+                            onSelected: (_) {
+                              setState(() {
+                                _category = null;
+                              });
+                            },
+                          ),
+
+                          for (final category in categories)
+                            Padding(
+                              padding:
+                              const EdgeInsets.only(
+                                left: 8,
+                              ),
+
+                              child: ChoiceChip(
+                                label: Text(category),
+
+                                selected:
+                                _category == category,
+
+                                onSelected: (_) {
+                                  setState(() {
+                                    _category = category;
+                                  });
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Меню (${filteredRecipes.length})',
+
+                            style: const TextStyle(
+                              fontSize: 20,
+
+                              fontWeight:
+                              FontWeight.bold,
+                            ),
+                          ),
+                        ),
+
+                        IconButton(
+                          icon:
+                          const Icon(Icons.view_list),
+
+                          onPressed: () {
+                            setState(() {
+                              _grid = false;
+                            });
+                          },
+                        ),
+
+                        IconButton(
+                          icon:
+                          const Icon(Icons.grid_view),
+
+                          onPressed: () {
+                            setState(() {
+                              _grid = true;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              Expanded(
-                child: _buildContent(filteredRecipes),
+            ),
+
+            if (filteredRecipes.isEmpty)
+              SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    const Text('Блюда не найдены'),
+
+                    TextButton(
+                      onPressed: () {
+                        _searchController.clear();
+                        _debounce?.cancel();
+
+                        setState(() {
+                          _search = '';
+                          _category = null;
+
+                          appData.resetCatalog();
+                        });
+                      },
+
+                      child: const Text('Сбросить'),
+                    ),
+                  ],
+                ),
+              )
+
+            else if (_grid)
+              SliverPadding(
+                padding: const EdgeInsets.all(12),
+
+                sliver: SliverGrid(
+                  gridDelegate:
+                  const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 250,
+                    mainAxisExtent: 270,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                  ),
+
+                  delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                      final recipe =
+                      filteredRecipes[index];
+
+                      return _dishCard(
+                        recipe,
+
+                        RecipeGridCard(
+                          recipe: recipe,
+
+                          onTap: () {
+                            _openRecipe(recipe);
+                          },
+                        ),
+                      );
+                    },
+
+                    childCount: filteredRecipes.length,
+                  ),
+                ),
+              )
+
+            else
+              SliverList(
+                delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                    final recipe =
+                    filteredRecipes[index];
+
+                    return _dishCard(
+                      recipe,
+
+                      RecipeListItem(
+                        recipe: recipe,
+
+                        onTap: () {
+                          _openRecipe(recipe);
+                        },
+                      ),
+                    );
+                  },
+
+                  childCount: filteredRecipes.length,
+                ),
               ),
-            ],
-          ),
+          ],
+        ),
+      ),
     );
   }
 }

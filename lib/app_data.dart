@@ -198,6 +198,20 @@ const List<_Dish> _newDishes = [
 ];
 
 class AppData extends ChangeNotifier {
+  void replaceOnlineRecipes(List<Recipe> onlineRecipes) {
+    catalog.removeWhere(
+          (recipe) => recipe.id >= 10000,
+    );
+
+    allRecipes.removeWhere(
+          (recipe) => recipe.id >= 10000,
+    );
+
+    catalog.addAll(onlineRecipes);
+    allRecipes.addAll(onlineRecipes);
+
+    notifyListeners();
+  }
   // Избранное загружается с диска при первом обращении к appData
   final Set<String> favorites = LocalStorage.loadFavorites();
 
@@ -277,4 +291,4 @@ class AppData extends ChangeNotifier {
   }
 }
 
-final AppData appData = AppData();
+final AppData appData = AppData();
