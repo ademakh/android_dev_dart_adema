@@ -5,7 +5,6 @@ import '../app_data.dart';
 import '../providers/cart_provider.dart';
 import 'cart_page.dart';
 import 'favorites_page.dart';
-import 'product_list_screen.dart';
 import 'recipe_detail_page.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/empty_state.dart';
@@ -186,19 +185,6 @@ class _HomePageState extends State<HomePage> {
                 context,
                 MaterialPageRoute(
                   builder: (_) => const PhotoDiaryScreen(),
-                ),
-              );
-            },
-          ),
-          // Лаб 10: Cloud Product Explorer
-          IconButton(
-            tooltip: 'Cloud Explorer',
-            icon: const Icon(Icons.cloud_outlined),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const ProductListScreen(),
                 ),
               );
             },
