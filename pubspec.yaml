@@ -98,3 +98,25 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+flutter_native_splash:
+  color: "#F5F8F2"
+  image: assets/branding/foodgo_mark.png
+
+  color_dark: "#15251D"
+  image_dark: assets/branding/foodgo_mark.png
+
+  android: true
+  ios: true
+  web: false
+
+  android_12:
+    color: "#F5F8F2"
+    image: assets/branding/foodgo_mark.png
+    color_dark: "#15251D"
+    image_dark: assets/branding/foodgo_mark.png
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/branding/foodgo_icon.png
+  remove_alpha_ios: true
