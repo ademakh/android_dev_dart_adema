@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/diary_entry.dart';
 import '../models/note_item.dart';
 import '../models/recipe.dart';
 
@@ -14,13 +15,14 @@ class LocalStorage {
   static const String keyFavorites = 'favorites_list';
   static const String keyCart = 'cart_json_list';
   static const String keyProductsCache = 'products_cache_json';
+  static const String keyDiary = 'photo_diary_json_list';
 
   static late SharedPreferences _prefs;
 
   /// За этими значениями следят экраны: значение поменялось -> UI обновился.
   static final ValueNotifier<bool> isDark = ValueNotifier<bool>(false);
   static final ValueNotifier<String> userName =
-      ValueNotifier<String>('Guest User');
+  ValueNotifier<String>('Guest User');
 
   /// Вызывается в main() ДО runApp().
   static Future<void> init() async {
@@ -53,9 +55,9 @@ class LocalStorage {
   }
 
   static Future<void> _writeJsonList(
-    String key,
-    List<Map<String, dynamic>> list,
-  ) async {
+      String key,
+      List<Map<String, dynamic>> list,
+      ) async {
     await _prefs.setString(key, jsonEncode(list));
   }
 
@@ -74,6 +76,14 @@ class LocalStorage {
 
   static Future<void> saveCart(List<Recipe> items) =>
       _writeJsonList(keyCart, items.map((r) => r.toJson()).toList());
+
+  // ---------- Дневник (LW13) ----------
+  static List<DiaryEntry> loadDiary() => _readJsonList(keyDiary)
+      .map((e) => DiaryEntry.fromJson(e as Map<String, dynamic>))
+      .toList();
+
+  static Future<void> saveDiary(List<DiaryEntry> entries) =>
+      _writeJsonList(keyDiary, entries.map((e) => e.toJson()).toList());
 
   // ---------- Избранное ----------
   static Set<String> loadFavorites() =>

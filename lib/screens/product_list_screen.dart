@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../blocs/cart_bloc.dart';
 import '../models/product.dart';
 import '../services/product_api.dart';
+import 'cart_screen.dart';
+import 'home_page.dart';
 import 'product_detail_screen.dart';
 
 class ProductListScreen extends StatefulWidget {
@@ -77,7 +81,41 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Cloud Product Explorer')),
+      appBar: AppBar(
+        title: const Text('Cloud Product Explorer'),
+        actions: [
+          IconButton(
+            tooltip: 'Мои рецепты',
+            icon: const Icon(Icons.restaurant_menu),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const HomePage()),
+              );
+            },
+          ),
+          // Живой бейдж корзины (BlocBuilder)
+          BlocBuilder<CartBloc, CartState>(
+            buildWhen: (prev, curr) => prev.count != curr.count,
+            builder: (context, state) {
+              return IconButton(
+                tooltip: 'Корзина',
+                icon: Badge(
+                  isLabelVisible: state.count > 0,
+                  label: Text('${state.count}'),
+                  child: const Icon(Icons.shopping_cart_outlined),
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const CartScreen()),
+                  );
+                },
+              );
+            },
+          ),
+        ],
+      ),
       body: _buildBody(),
     );
   }
@@ -149,7 +187,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               itemCount: _products.length,
               separatorBuilder: (context, index) =>
-                  const Divider(height: 1, thickness: 0.5),
+              const Divider(height: 1, thickness: 0.5),
               itemBuilder: (context, index) {
                 final product = _products[index];
 
@@ -183,12 +221,39 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       Text('${product.rating} (${product.reviewCount})'),
                     ],
                   ),
-                  trailing: Text(
-                    '\$${product.price.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      color: Colors.deepOrange,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '\$${product.price.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          color: Colors.deepOrange,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      // Кнопка Add -> AddProductEvent в CartBloc
+                      IconButton(
+                        tooltip: 'Add',
+                        icon: const Icon(
+                          Icons.add_shopping_cart,
+                          color: Colors.deepOrange,
+                        ),
+                        onPressed: () {
+                          context
+                              .read<CartBloc>()
+                              .add(AddProductEvent(product));
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              const SnackBar(
+                                content: Text('Добавлено в корзину'),
+                                duration: Duration(milliseconds: 800),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                        },
+                      ),
+                    ],
                   ),
                   onTap: () {
                     Navigator.push(

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
+import 'blocs/auth_cubit.dart';
+import 'blocs/cart_bloc.dart';
 import 'providers/cart_provider.dart';
 import 'screens/home_page.dart';
+import 'screens/login_screen.dart';
 import 'services/local_storage.dart';
 
 Future<void> main() async {
@@ -19,31 +23,37 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => CartProvider(),
-      child: ValueListenableBuilder<bool>(
-        valueListenable: LocalStorage.isDark,
-        builder: (context, isDark, child) {
-          return MaterialApp(
-            debugShowCheckedModeBanner: false,
-            title: 'User Registration',
-            themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
-            theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: Colors.deepPurple,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => AuthCubit()),
+        BlocProvider(create: (_) => CartBloc()),
+      ],
+      child: ChangeNotifierProvider(
+        create: (_) => CartProvider(), // корзина рецептов (Provider)
+        child: ValueListenableBuilder<bool>(
+          valueListenable: LocalStorage.isDark,
+          builder: (context, isDark, child) {
+            return MaterialApp(
+              debugShowCheckedModeBanner: false,
+              title: 'User Registration',
+              themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+              theme: ThemeData(
+                colorScheme: ColorScheme.fromSeed(
+                  seedColor: Colors.deepPurple,
+                ),
+                useMaterial3: true,
               ),
-              useMaterial3: true,
-            ),
-            darkTheme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: Colors.deepPurple,
-                brightness: Brightness.dark,
+              darkTheme: ThemeData(
+                colorScheme: ColorScheme.fromSeed(
+                  seedColor: Colors.deepPurple,
+                  brightness: Brightness.dark,
+                ),
+                useMaterial3: true,
               ),
-              useMaterial3: true,
-            ),
-            home: const RegistrationPage(),
-          );
-        },
+              home: const LoginScreen(), // LW12: вход через AuthCubit
+            );
+          },
+        ),
       ),
     );
   }
@@ -306,4 +316,4 @@ class _RegistrationPageState extends State<RegistrationPage> {
       ),
     );
   }
-}
+}

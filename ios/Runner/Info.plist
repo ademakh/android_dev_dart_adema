@@ -66,5 +66,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+		<key>NSCameraUsageDescription</key>
+    	<string>Камера нужна, чтобы делать фото для дневника</string>
+    	<key>NSPhotoLibraryUsageDescription</key>
+    	<string>Доступ к галерее нужен, чтобы выбрать фото для дневника</string>
+    	<key>NSLocationWhenInUseUsageDescription</key>
+    	<string>Геолокация нужна, чтобы добавить координаты к записи</string>
 </dict>
 </plist>

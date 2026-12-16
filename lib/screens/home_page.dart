@@ -1,3 +1,4 @@
+import 'photo_diary_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../app_data.dart';
@@ -176,6 +177,19 @@ class _HomePageState extends State<HomePage> {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
+          // Лаб 13: Photo Diary
+          IconButton(
+            tooltip: 'Photo Diary',
+            icon: const Icon(Icons.photo_camera_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const PhotoDiaryScreen(),
+                ),
+              );
+            },
+          ),
           // Лаб 10: Cloud Product Explorer
           IconButton(
             tooltip: 'Cloud Explorer',
@@ -278,4 +292,4 @@ class _HomePageState extends State<HomePage> {
           ),
     );
   }
-}
+}
