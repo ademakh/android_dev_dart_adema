@@ -18,6 +18,7 @@ import 'cart_page.dart';
 import 'favorites_page.dart';
 import 'recipe_detail_page.dart';
 import 'orders_history_screen.dart';
+import 'registration_page.dart';
 import 'photo_diary_screen.dart';
 import 'login_screen.dart';
 
@@ -215,12 +216,26 @@ class _HomePageState extends State<HomePage> {
             },
           ),
 
+
           PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert),
+
             onSelected: (value) async {
               if (value == 'diary') {
-                _open(const PhotoDiaryScreen());
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const PhotoDiaryScreen()),
+                );
               } else if (value == 'login') {
-                _open(const LoginScreen());
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                );
+              } else if (value == 'register') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const RegistrationPage()),
+                );
               } else if (value == 'logout') {
                 try {
                   await SecureSession.signOut();
@@ -243,9 +258,14 @@ class _HomePageState extends State<HomePage> {
             itemBuilder: (context) => [
               const PopupMenuItem(value: 'diary', child: Text('Photo Diary')),
 
-              if (SecureSession.email.value == null)
-                const PopupMenuItem(value: 'login', child: Text('Войти'))
-              else
+              if (!SecureSession.isLoggedIn) ...[
+                const PopupMenuItem(value: 'login', child: Text('Войти')),
+
+                const PopupMenuItem(
+                  value: 'register',
+                  child: Text('Зарегистрироваться'),
+                ),
+              ] else
                 const PopupMenuItem(value: 'logout', child: Text('Выйти')),
             ],
           ),

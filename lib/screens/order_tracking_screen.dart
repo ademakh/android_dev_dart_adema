@@ -149,12 +149,6 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
           const SizedBox(height: 12),
 
-          const Text(
-            'Демонстрационный режим: статус меняется '
-            'каждые 15 секунд.',
-            textAlign: TextAlign.center,
-          ),
-
           const SizedBox(height: 16),
 
           FilledButton(

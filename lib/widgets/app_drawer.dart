@@ -1,35 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../services/local_storage.dart';
+import '../screens/profile_screen.dart';
 
-/// Боковое меню: имя пользователя и тёмная тема (сохраняются на диск).
-class AppDrawer extends StatefulWidget {
+class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
-
-  @override
-  State<AppDrawer> createState() => _AppDrawerState();
-}
-
-class _AppDrawerState extends State<AppDrawer> {
-  final _nameController = TextEditingController();
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _saveName() async {
-    final name = _nameController.text.trim();
-    if (name.isEmpty) return;
-
-    await LocalStorage.saveUserName(name);
-    if (!mounted) return;
-
-    Navigator.pop(context); // закрываем меню
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Имя сохранено')));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,51 +13,57 @@ class _AppDrawerState extends State<AppDrawer> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Row(
-              children: [
-                const CircleAvatar(radius: 26, child: Icon(Icons.person)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ValueListenableBuilder<String>(
-                    valueListenable: LocalStorage.userName,
-                    builder: (context, name, child) => Text(
-                      name,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
+            ValueListenableBuilder<String>(
+              valueListenable: LocalStorage.userName,
+              builder: (context, name, child) {
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+
+                  leading: const CircleAvatar(
+                    radius: 26,
+                    child: Icon(Icons.person),
+                  ),
+
+                  title: Text(
+                    name,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ),
-              ],
+
+                  trailing: const Icon(Icons.chevron_right),
+
+                  onTap: () {
+                    final navigator = Navigator.of(context);
+
+                    navigator.pop();
+
+                    navigator.push(
+                      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                    );
+                  },
+                );
+              },
             ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Username',
-                border: OutlineInputBorder(),
-              ),
-              onSubmitted: (_) => _saveName(),
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton(
-                onPressed: _saveName,
-                child: const Text('Save'),
-              ),
-            ),
+
             const Divider(height: 32),
+
             ValueListenableBuilder<bool>(
               valueListenable: LocalStorage.isDark,
               builder: (context, isDark, child) {
                 return SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Dark Mode'),
+
+                  title: const Text('Тёмный режим'),
+
                   secondary: Icon(isDark ? Icons.dark_mode : Icons.light_mode),
+
                   value: isDark,
-                  onChanged: (value) => LocalStorage.setDarkMode(value),
+
+                  onChanged: (value) {
+                    LocalStorage.setDarkMode(value);
+                  },
                 );
               },
             ),

@@ -8,6 +8,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../models/diary_entry.dart';
 import '../services/local_storage.dart';
+import 'web_camera_screen.dart';
 
 class PhotoDiaryScreen extends StatefulWidget {
   const PhotoDiaryScreen({super.key});
@@ -125,35 +126,51 @@ class _PhotoDiaryScreenState extends State<PhotoDiaryScreen> {
 
     return true;
   }
-
-  // ---------- Камера / галерея (image_picker) ----------
-
   Future<void> _pickPhoto(ImageSource source) async {
-    if (source == ImageSource.camera && !await _ensureCameraPermission()) {
-      return;
-    }
-
     try {
-      final file = await _picker.pickImage(
-        source: source,
-        imageQuality: 80, // сжатие
-        maxWidth: 1080, // уменьшение размера
-      );
-      if (file == null) return; // пользователь закрыл камеру / галерею
-      if (!mounted) return;
+      final XFile? file;
+
+      if (kIsWeb && source == ImageSource.camera) {
+        // Камера для браузера
+        file = await Navigator.push<XFile>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const WebCameraScreen(),
+          ),
+        );
+      } else {
+        // Камера и галерея на телефоне
+        if (source == ImageSource.camera &&
+            !await _ensureCameraPermission()) {
+          return;
+        }
+
+        if (!mounted) return;
+
+        file = await _picker.pickImage(
+          source: source,
+          imageQuality: 80,
+          maxWidth: 1080,
+        );
+      }
+
+      if (file == null || !mounted) return;
 
       setState(() {
-        _photoPath = file.path;
+        _photoPath = file!.path;
         _timestamp = DateTime.now();
+        _position = null;
       });
 
-      // После съёмки сразу берём GPS
       if (source == ImageSource.camera) {
         await _fetchLocation();
       }
-    } catch (e) {
+    } catch (error) {
       if (!mounted) return;
-      _showSnack('Не удалось получить фото: $e');
+
+      _showSnack(
+        'Не удалось получить фото: $error',
+      );
     }
   }
 
@@ -162,62 +179,65 @@ class _PhotoDiaryScreenState extends State<PhotoDiaryScreen> {
   Future<void> _fetchLocation() async {
     if (_locating) return;
 
-    // 1. Включён ли GPS на устройстве
-    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!mounted) return;
-    if (!serviceEnabled) {
-      _showSnack(
-        'GPS выключен. Включите геолокацию на устройстве',
-        action: SnackBarAction(
-          label: 'Включить',
-          onPressed: () {
-            Geolocator.openLocationSettings();
-          },
-        ),
-      );
-      return;
-    }
-
-    // 2. Разрешение приложения
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-    if (!mounted) return;
-
-    if (permission == LocationPermission.denied) {
-      _showSnack('Доступ к геолокации отклонён');
-      return;
-    }
-    if (permission == LocationPermission.deniedForever) {
-      await _showSettingsDialog(
-        'Нужен доступ к геолокации',
-        'Разрешение отклонено навсегда. Включите геолокацию в настройках приложения.',
-        () => Geolocator.openAppSettings(),
-      );
-      return;
-    }
-
-    // 3. Получаем координаты
     setState(() => _locating = true);
+
     try {
+      // Проверка разрешений на телефоне
+      if (!kIsWeb) {
+        final serviceEnabled =
+        await Geolocator.isLocationServiceEnabled();
+
+        if (!mounted) return;
+
+        if (!serviceEnabled) {
+          _showSnack('Включите геолокацию');
+          return;
+        }
+
+        var permission =
+        await Geolocator.checkPermission();
+
+        if (permission == LocationPermission.denied) {
+          permission =
+          await Geolocator.requestPermission();
+        }
+
+        if (!mounted) return;
+
+        if (permission == LocationPermission.denied ||
+            permission == LocationPermission.deniedForever) {
+          _showSnack('Разрешите доступ к геолокации');
+          return;
+        }
+      }
+
+      // Получение координат на Web и Android
       final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 15),
+          timeLimit: Duration(seconds: 20),
         ),
       );
 
       if (!mounted) return;
+
       setState(() {
         _position = position;
-        _timestamp = DateTime.now();
+        _timestamp ??= DateTime.now();
       });
-    } catch (e) {
+
+      _showSnack('Геолокация успешно получена');
+
+    } catch (error) {
       if (!mounted) return;
-      _showSnack('Не удалось определить местоположение. Попробуйте ещё раз');
+
+      _showSnack(
+        'Не удалось получить геолокацию: $error',
+      );
     } finally {
-      if (mounted) setState(() => _locating = false);
+      if (mounted) {
+        setState(() => _locating = false);
+      }
     }
   }
 

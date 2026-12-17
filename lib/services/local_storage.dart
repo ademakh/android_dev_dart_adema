@@ -23,16 +23,14 @@ class LocalStorage {
 
   static final ValueNotifier<bool> isDark = ValueNotifier<bool>(false);
 
-  static final ValueNotifier<String> userName = ValueNotifier<String>(
-    'Guest User',
-  );
+  static final ValueNotifier<String> userName = ValueNotifier<String>('Guest name');
 
   static Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
 
     isDark.value = _prefs.getBool(keyDarkMode) ?? false;
 
-    userName.value = _prefs.getString(keyUserName) ?? 'Guest User';
+    userName.value = _prefs.getString(keyUserName) ?? 'Guest name';
   }
 
   // Theme

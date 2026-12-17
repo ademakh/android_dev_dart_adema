@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../blocs/auth_cubit.dart';
 import 'home_page.dart';
+import 'registration_page.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -168,6 +169,21 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               )
                             : const Text('Войти'),
+                      ),
+                      const SizedBox(height: 12),
+
+                      TextButton(
+                        onPressed: loading
+                            ? null
+                            : () {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const RegistrationPage(),
+                                  ),
+                                );
+                              },
+                        child: const Text('Нет аккаунта? Зарегистрироваться'),
                       ),
 
                       const SizedBox(height: 16),
