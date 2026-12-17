@@ -1,17 +1,67 @@
-# project_android
+# FoodGo — Food Delivery App
 
-A new Flutter project.
+FoodGo is a Flutter application for browsing food
+and ordering delivery.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- Food catalog
+- Recipe details
+- Shopping cart
+- Courier delivery and pickup
+- Order checkout
+- Order tracking
+- Order history
+- Favorites
+- Dark and light themes
+- Debounced search
+- Deep linking
+- Secure demo session
+- Offline data persistence
+- Custom app icon and splash screen
 
-A few resources to get you started if this is your first Flutter project:
+## Technologies
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Flutter
+- Dart
+- Provider
+- Flutter BLoC
+- HTTP REST API
+- SharedPreferences
+- Flutter Secure Storage
+- App Links
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## REST API
+
+https://dummyjson.com/recipes
+
+## Architecture
+
+lib/
+models/
+providers/
+screens/
+services/
+widgets/
+blocs/
+
+## Demo account
+
+Email: student@narxoz.kz
+Password: 123456
+
+## Run
+
+1. flutter pub get
+2. flutter run
+
+## Testing
+
+flutter analyze
+flutter test
+
+## Important
+
+FoodGo is an educational project.
+Delivery tracking and payment are simulated.
+No real payments or courier requests are made.
